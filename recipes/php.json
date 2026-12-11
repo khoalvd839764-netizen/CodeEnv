@@ -1,0 +1,59 @@
+{
+  "id": "php",
+  "name": "PHP & Composer",
+  "description": "Ngôn ngữ lập trình PHP kèm trình quản lý gói Composer",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "php --version",
+      "composer --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "PHP.PHP.8.3",
+      "url": "https://windows.php.net/download/",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y php php-cli php-mbstring php-xml php-curl unzip composer",
+      "dnf": "sudo dnf install -y php php-cli php-mbstring php-xml php-json composer",
+      "pacman": "sudo pacman -S --noconfirm php composer",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "composer",
+      "name": "Composer",
+      "description": "Trình quản lý thư viện và dependency chuẩn cho PHP",
+      "default_selected": true,
+      "install_command": "winget install --id Composer.Composer --exact --silent || php -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && php composer-setup.php --install-dir=/usr/local/bin --filename=composer && rm composer-setup.php"
+    },
+    {
+      "id": "laravel-installer",
+      "name": "Laravel Installer",
+      "description": "CLI khởi tạo nhanh dự án Laravel framework",
+      "default_selected": false,
+      "install_command": "composer global require laravel/installer"
+    },
+    {
+      "id": "phpunit",
+      "name": "PHPUnit",
+      "description": "Framework kiểm thử đơn vị (unit testing) cho PHP",
+      "default_selected": false,
+      "install_command": "composer global require phpunit/phpunit"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%APPDATA%\\Composer\\vendor\\bin",
+      "$HOME/.config/composer/vendor/bin"
+    ],
+    "verify_command": "php --version"
+  }
+}

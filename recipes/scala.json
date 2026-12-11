@@ -1,0 +1,54 @@
+{
+  "id": "scala",
+  "name": "Scala (via Coursier)",
+  "description": "Ngôn ngữ hướng đối tượng & lập trình hàm trên JVM kèm bộ công cụ Coursier",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "scala -version",
+      "scalac -version",
+      "cs --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Coursier.Coursier",
+      "url": "https://get-coursier.io/docs/cli-installation",
+      "sha256": null,
+      "requires_admin": false,
+      "post_setup_command": "cs setup --yes"
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl gzip openjdk-21-jdk && curl -fL https://github.com/coursier/coursier/releases/latest/download/cs-x86_64-pc-linux.gz | gzip -d > /tmp/cs && chmod +x /tmp/cs && /tmp/cs setup --yes && rm -f /tmp/cs",
+      "dnf": "sudo dnf install -y curl gzip java-21-openjdk-devel && curl -fL https://github.com/coursier/coursier/releases/latest/download/cs-x86_64-pc-linux.gz | gzip -d > /tmp/cs && chmod +x /tmp/cs && /tmp/cs setup --yes && rm -f /tmp/cs",
+      "pacman": "sudo pacman -S --noconfirm coursier jdk21-openjdk && cs setup --yes",
+      "script": "curl -fL https://github.com/coursier/coursier/releases/latest/download/cs-x86_64-pc-linux.gz | gzip -d > /tmp/cs && chmod +x /tmp/cs && /tmp/cs setup --yes && rm -f /tmp/cs",
+      "requires_admin": false
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "sbt",
+      "name": "sbt (Scala Build Tool)",
+      "description": "Công cụ build và quản lý dependency chuẩn cho dự án Scala",
+      "default_selected": true,
+      "install_command": "cs install sbt"
+    },
+    {
+      "id": "metals",
+      "name": "Metals",
+      "description": "Scala Language Server hỗ trợ IDE/VS Code với type hints và refactoring",
+      "default_selected": true,
+      "install_command": "cs install metals"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%LOCALAPPDATA%\\Coursier\\data\\bin",
+      "$HOME/.local/share/coursier/bin"
+    ],
+    "verify_command": "scala -version"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "julia",
+  "name": "Julia (via juliaup)",
+  "description": "Ngôn ngữ tính toán khoa học, đại số tuyến tính và AI hiệu năng cao",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "julia --version",
+      "juliaup --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Julialang.Juliaup",
+      "url": "https://julialang.org/downloads/",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl && curl -fsSL https://install.julialang.org | sh -s -- --yes",
+      "dnf": "sudo dnf install -y curl && curl -fsSL https://install.julialang.org | sh -s -- --yes",
+      "pacman": "sudo pacman -S --noconfirm julia",
+      "script": "curl -fsSL https://install.julialang.org | sh -s -- --yes",
+      "requires_admin": false
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "ijulia",
+      "name": "IJulia",
+      "description": "Kernel Julia cho Jupyter Notebook / JupyterLab",
+      "default_selected": true,
+      "install_command": "julia -e \"using Pkg; Pkg.add(\\\"IJulia\\\")\""
+    },
+    {
+      "id": "plots",
+      "name": "Plots.jl",
+      "description": "Thư viện vẽ biểu đồ và trực quan hóa dữ liệu cho Julia",
+      "default_selected": true,
+      "install_command": "julia -e \"using Pkg; Pkg.add(\\\"Plots\\\")\""
+    },
+    {
+      "id": "dataframes",
+      "name": "DataFrames.jl",
+      "description": "Thư viện xử lý dữ liệu dạng bảng tương tự pandas",
+      "default_selected": false,
+      "install_command": "julia -e \"using Pkg; Pkg.add(\\\"DataFrames\\\")\""
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "$HOME/.juliaup/bin"
+    ],
+    "verify_command": "julia --version"
+  }
+}

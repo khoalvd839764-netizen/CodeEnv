@@ -1,0 +1,69 @@
+{
+  "id": "rust",
+  "name": "Rust (via rustup)",
+  "description": "Ngôn ngữ lập trình hệ thống an toàn bộ nhớ kèm Cargo và rustup",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "rustc --version",
+      "cargo --version",
+      "rustup --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Rustlang.Rustup",
+      "url": "https://win.rustup.rs/x86_64",
+      "sha256": null,
+      "requires_admin": false,
+      "post_setup_command": "rustup default stable"
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl build-essential && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y",
+      "dnf": "sudo dnf install -y curl gcc gcc-c++ && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y",
+      "pacman": "sudo pacman -S --noconfirm rustup && rustup default stable",
+      "script": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y",
+      "requires_admin": false
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "clippy",
+      "name": "Clippy",
+      "description": "Công cụ lint chính thức phát hiện lỗi và cải thiện code Rust",
+      "default_selected": true,
+      "install_command": "rustup component add clippy"
+    },
+    {
+      "id": "rustfmt",
+      "name": "rustfmt",
+      "description": "Trình định dạng code Rust chuẩn",
+      "default_selected": true,
+      "install_command": "rustup component add rustfmt"
+    },
+    {
+      "id": "cargo-watch",
+      "name": "cargo-watch",
+      "description": "Tự động biên dịch và chạy lại khi file thay đổi",
+      "default_selected": false,
+      "install_command": "cargo install cargo-watch"
+    },
+    {
+      "id": "cargo-edit",
+      "name": "cargo-edit",
+      "description": "Bổ sung lệnh cargo add/rm/upgrade quản lý dependencies",
+      "default_selected": false,
+      "install_command": "cargo install cargo-edit"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\.cargo\\bin",
+      "$HOME/.cargo/bin"
+    ],
+    "verify_command": "rustc --version"
+  },
+  "upgrade_command": "rustup update"
+}

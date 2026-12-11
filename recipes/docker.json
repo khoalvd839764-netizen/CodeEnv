@@ -1,0 +1,36 @@
+{
+  "id": "docker",
+  "name": "Docker",
+  "description": "Nền tảng container hóa ứng dụng (Docker Desktop trên Windows, Docker Engine trên Linux)",
+  "category": "container",
+  "detect": {
+    "commands": [
+      "docker --version",
+      "docker compose version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Docker.DockerDesktop",
+      "url": "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe",
+      "sha256": null,
+      "requires_admin": true,
+      "preflight_script": "scripts/windows/check_wsl2.ps1"
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y ca-certificates curl gnupg && curl -fsSL https://get.docker.com | sh && bash scripts/linux/setup_docker_group.sh",
+      "dnf": "sudo dnf install -y docker docker-compose-plugin && bash scripts/linux/setup_docker_group.sh",
+      "pacman": "sudo pacman -S --noconfirm docker docker-compose && bash scripts/linux/setup_docker_group.sh",
+      "script": "scripts/linux/setup_docker_group.sh",
+      "requires_admin": true
+    }
+  },
+  "post_install": {
+    "add_to_path": [
+      "C:\\Program Files\\Docker\\Docker\\resources\\bin"
+    ],
+    "verify_command": "docker --version"
+  }
+}

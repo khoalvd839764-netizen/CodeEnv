@@ -1,0 +1,53 @@
+{
+  "id": "flutter",
+  "name": "Dart / Flutter SDK",
+  "description": "Bộ phát triển ứng dụng đa nền tảng Flutter kèm ngôn ngữ Dart",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "flutter --version",
+      "dart --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Google.Flutter",
+      "url": "https://docs.flutter.dev/get-started/install/windows",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa && git clone https://github.com/flutter/flutter.git -b stable \"$HOME/flutter\"",
+      "dnf": "sudo dnf install -y curl git unzip xz zip mesa-libGLU && git clone https://github.com/flutter/flutter.git -b stable \"$HOME/flutter\"",
+      "pacman": "sudo pacman -S --noconfirm curl git unzip xz zip glu && git clone https://github.com/flutter/flutter.git -b stable \"$HOME/flutter\"",
+      "script": "git clone https://github.com/flutter/flutter.git -b stable \"$HOME/flutter\"",
+      "requires_admin": false
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "flutter-doctor",
+      "name": "Flutter Doctor Check",
+      "description": "Kiểm tra đầy đủ môi trường Android/Desktop cho Flutter",
+      "default_selected": true,
+      "install_command": "flutter doctor"
+    },
+    {
+      "id": "android-cmdline-tools",
+      "name": "Android Command-line Tools",
+      "description": "Bộ công cụ dòng lệnh Android SDK (sdkmanager, avdmanager) để build APK",
+      "default_selected": false,
+      "install_command": "winget install --id Google.AndroidStudio.CommandLineTools --exact --silent"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\flutter\\bin",
+      "$HOME/flutter/bin"
+    ],
+    "verify_command": "flutter --version"
+  },
+  "upgrade_command": "flutter upgrade"
+}

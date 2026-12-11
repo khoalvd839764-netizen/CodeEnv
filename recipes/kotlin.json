@@ -1,0 +1,51 @@
+{
+  "id": "kotlin",
+  "name": "Kotlin",
+  "description": "Ngôn ngữ lập trình hiện đại cho JVM, Android và Kotlin Multiplatform",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "kotlinc -version",
+      "kotlin -version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "JetBrains.Kotlin.Compiler",
+      "url": "https://github.com/JetBrains/kotlin/releases",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl zip unzip openjdk-21-jdk && curl -s https://get.sdkman.io | bash && bash -c 'source \"$HOME/.sdkman/bin/sdkman-init.sh\" && sdk install kotlin'",
+      "dnf": "sudo dnf install -y curl zip unzip java-21-openjdk-devel && curl -s https://get.sdkman.io | bash && bash -c 'source \"$HOME/.sdkman/bin/sdkman-init.sh\" && sdk install kotlin'",
+      "pacman": "sudo pacman -S --noconfirm kotlin jdk21-openjdk",
+      "script": "curl -s https://get.sdkman.io | bash && bash -c 'source \"$HOME/.sdkman/bin/sdkman-init.sh\" && sdk install kotlin'",
+      "requires_admin": false
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "gradle",
+      "name": "Gradle",
+      "description": "Hệ thống build chuẩn cho các dự án Kotlin và Android",
+      "default_selected": true,
+      "install_command": "winget install --id Gradle.Gradle --exact --silent || bash -c 'source \"$HOME/.sdkman/bin/sdkman-init.sh\" && sdk install gradle'"
+    },
+    {
+      "id": "ktlint",
+      "name": "ktlint",
+      "description": "Trình kiểm tra và định dạng code Kotlin tự động",
+      "default_selected": false,
+      "install_command": "curl -sSLO https://github.com/pinterest/ktlint/releases/latest/download/ktlint && chmod +x ktlint && sudo mv ktlint /usr/local/bin/"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "$HOME/.sdkman/candidates/kotlin/current/bin"
+    ],
+    "verify_command": "kotlinc -version"
+  }
+}

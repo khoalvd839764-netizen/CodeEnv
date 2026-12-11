@@ -1,0 +1,59 @@
+{
+  "id": "r",
+  "name": "R (CRAN)",
+  "description": "Ngôn ngữ và môi trường phân tích thống kê, khoa học dữ liệu chuyên sâu",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "R --version",
+      "Rscript --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "RProject.R",
+      "url": "https://cran.r-project.org/bin/windows/base/",
+      "sha256": null,
+      "requires_admin": true,
+      "post_setup_command": "winget install --id RProject.Rtools --exact --accept-package-agreements --accept-source-agreements --silent"
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y r-base r-base-dev",
+      "dnf": "sudo dnf install -y R",
+      "pacman": "sudo pacman -S --noconfirm r",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "tidyverse",
+      "name": "tidyverse",
+      "description": "Bộ thư viện khoa học dữ liệu chuẩn mực (dplyr, tidyr, readr...)",
+      "default_selected": true,
+      "install_command": "Rscript -e \"install.packages('tidyverse', repos='https://cloud.r-project.org')\""
+    },
+    {
+      "id": "ggplot2",
+      "name": "ggplot2",
+      "description": "Thư viện vẽ biểu đồ thống kê đẹp và linh hoạt",
+      "default_selected": true,
+      "install_command": "Rscript -e \"install.packages('ggplot2', repos='https://cloud.r-project.org')\""
+    },
+    {
+      "id": "rmarkdown",
+      "name": "rmarkdown",
+      "description": "Tạo báo cáo động kết hợp văn bản, code R và biểu đồ",
+      "default_selected": false,
+      "install_command": "Rscript -e \"install.packages('rmarkdown', repos='https://cloud.r-project.org')\""
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%ProgramFiles%\\R\\R-4.4.2\\bin"
+    ],
+    "verify_command": "Rscript --version"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "elixir",
+  "name": "Elixir & Erlang/OTP",
+  "description": "Ngôn ngữ lập trình hàm phân tán, chịu lỗi cao chạy trên máy ảo BEAM",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "elixir --version",
+      "mix --version",
+      "erl -eval 'erlang:display(erlang:system_info(otp_release)), halt().' -noshell"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "ElixirLang.Elixir",
+      "url": "https://elixir-lang.org/install.html#windows",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y erlang elixir",
+      "dnf": "sudo dnf install -y erlang elixir",
+      "pacman": "sudo pacman -S --noconfirm erlang elixir",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "hex",
+      "name": "Hex Package Manager",
+      "description": "Trình quản lý gói chuẩn cho hệ sinh thái Elixir và Erlang",
+      "default_selected": true,
+      "install_command": "mix local.hex --force"
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix Framework (phx_new)",
+      "description": "Web framework hiệu năng cao và real-time cho Elixir",
+      "default_selected": false,
+      "install_command": "mix archive.install hex phx_new --force"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "$HOME/.mix/escripts"
+    ],
+    "verify_command": "elixir --version"
+  }
+}

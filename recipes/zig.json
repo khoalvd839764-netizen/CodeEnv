@@ -1,0 +1,43 @@
+{
+  "id": "zig",
+  "name": "Zig",
+  "description": "Ngôn ngữ lập trình hệ thống gọn nhẹ, không ẩn control flow và cross-compile C/C++",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "zig version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "zig.zig",
+      "url": "https://ziglang.org/download/",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl xz-utils && curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o /tmp/zig.tar.xz && sudo mkdir -p /usr/local/zig && sudo tar -xf /tmp/zig.tar.xz -C /usr/local/zig --strip-components=1 && rm -f /tmp/zig.tar.xz",
+      "dnf": "sudo dnf install -y zig",
+      "pacman": "sudo pacman -S --noconfirm zig",
+      "script": "curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o /tmp/zig.tar.xz && sudo mkdir -p /usr/local/zig && sudo tar -xf /tmp/zig.tar.xz -C /usr/local/zig --strip-components=1 && rm -f /tmp/zig.tar.xz",
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "zls",
+      "name": "ZLS (Zig Language Server)",
+      "description": "Language Server cung cấp autocomplete, go-to-definition và diagnostics cho Zig",
+      "default_selected": true,
+      "install_command": "winget install --id zigtools.zls --exact --silent || sudo pacman -S --noconfirm zls"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "/usr/local/zig"
+    ],
+    "verify_command": "zig version"
+  }
+}

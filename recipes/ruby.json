@@ -1,0 +1,59 @@
+{
+  "id": "ruby",
+  "name": "Ruby",
+  "description": "Ngôn ngữ lập trình năng động, tinh gọn phổ biến với Ruby on Rails",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "ruby --version",
+      "gem --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "RubyInstallerTeam.RubyWithDevKit.3.3",
+      "url": "https://rubyinstaller.org/downloads/",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y ruby-full build-essential zlib1g-dev",
+      "dnf": "sudo dnf install -y ruby ruby-devel @development-tools",
+      "pacman": "sudo pacman -S --noconfirm ruby base-devel",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "bundler",
+      "name": "Bundler",
+      "description": "Trình quản lý gem và dependencies chuẩn cho dự án Ruby",
+      "default_selected": true,
+      "install_command": "gem install bundler"
+    },
+    {
+      "id": "rails",
+      "name": "Ruby on Rails",
+      "description": "Web framework full-stack mạnh mẽ cho Ruby",
+      "default_selected": false,
+      "install_command": "gem install rails"
+    },
+    {
+      "id": "rubocop",
+      "name": "RuboCop",
+      "description": "Công cụ phân tích tĩnh và định dạng code Ruby",
+      "default_selected": false,
+      "install_command": "gem install rubocop"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\.local\\share\\gem\\ruby\\bin",
+      "$HOME/.local/share/gem/ruby/3.3.0/bin"
+    ],
+    "verify_command": "ruby --version"
+  }
+}

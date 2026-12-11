@@ -1,0 +1,260 @@
+{
+  "app": {
+    "name": "Code ENV",
+    "tagline": "Dev Environment Provisioner",
+    "version": "v0.1.0"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "languages": "Languages",
+    "profiles": "Profiles",
+    "doctor": "Doctor",
+    "settings": "Settings"
+  },
+  "common": {
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "error": "Error",
+    "ipcNotice": "Backend connection notice",
+    "retry": "Retry",
+    "install": "Install",
+    "installing": "Installing...",
+    "clear": "Clear",
+    "close": "Close",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "selectAll": "Select All",
+    "deselectAll": "Deselect All",
+    "none": "None",
+    "unknown": "Unknown",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details"
+  },
+  "mockBanner": {
+    "text": "Using simulated mock data (browser dev mode). Actions do not modify your system."
+  },
+  "backendOffline": {
+    "title": "Tauri backend is not connected",
+    "description": "The interface is running in a browser tab and cannot scan or install tools on your machine. Run the app with \"npm run tauri dev\" to connect to the Rust backend.",
+    "retry": "Retry"
+  },
+  "errors": {
+    "backend_unavailable": {
+      "title": "Tauri backend is unavailable",
+      "description": "Launch the app with \"npm run tauri dev\" or the desktop binary to connect to the Rust backend."
+    },
+    "rust_error": {
+      "title": "Backend command returned an error",
+      "description": "Check permissions or the message below, then run the action again."
+    },
+    "unknown": {
+      "title": "Unexpected error occurred",
+      "description": "Retry loading data or open the terminal panel for details."
+    }
+  },
+  "status": {
+    "ready": "Ready",
+    "missing": "Missing",
+    "error": "Error",
+    "pending": "Pending",
+    "checking": "Checking",
+    "prerequisites": "Prerequisites",
+    "installing": "Installing",
+    "verifying": "Verifying",
+    "completed": "Completed",
+    "failed": "Failed",
+    "skipped": "Skipped",
+    "updateAvailable": "Update available ({{version}})"
+  },
+  "dashboard": {
+    "title": "Environment Dashboard",
+    "subtitle": "Scan your machine and install core development toolchains with one click.",
+    "systemInfo": "System Information",
+    "os": "OS",
+    "distro": "Distro",
+    "arch": "Architecture",
+    "rescan": "Rescan System",
+    "scanning": "Scanning...",
+    "environmentsTitle": "Available Environments",
+    "environmentsCount": "{{count}} recipes",
+    "selectedCount": "{{count}} selected",
+    "installSelected": "Install Selected ({{count}})",
+    "noRecipes": "No environment recipes found.",
+    "updatesBannerTitle": "{{count}} tool/language update(s) available",
+    "updatesBannerDesc": "Upgrade directly below or review them in Languages.",
+    "updateNow": "Update",
+    "openLanguages": "Open Languages",
+    "prerequisitesLabel": "Requires:",
+    "versionLabel": "Version:",
+    "compilerLabel": "C/C++ Compiler (Windows)",
+    "compilers": {
+      "winlibs": "WinLibs (MinGW-w64 GCC) — Recommended",
+      "msys2": "MSYS2 (MinGW-w64 + pacman)",
+      "llvm": "LLVM / Clang"
+    },
+    "category": {
+      "language": "Language",
+      "compiler": "Compiler",
+      "container": "Container",
+      "tool": "Tool",
+      "ide": "IDE",
+      "other": "Other"
+    }
+  },
+  "languages": {
+    "title": "Language Setup",
+    "subtitle": "Browse languages by category and toggle suggested libraries/tools to install alongside.",
+    "searchPlaceholder": "Search language or package (e.g. python, pandas, rust...)",
+    "allGroups": "All",
+    "statusAll": "All",
+    "statusInstalled": "Installed",
+    "statusMissing": "Not installed",
+    "statusUpdates": "Updates",
+    "latestVersionLabel": "Latest:",
+    "upgradeButton": "Update to {{version}}",
+    "selectLanguagePrompt": "Select a language from the list on the left to inspect its details and suggested libraries.",
+    "groups": {
+      "core": "Popular & Core (Tier 1)",
+      "backend": "Systems & Backend (Tier 2)",
+      "specialized": "Mobile, Data & Specialized (Tier 3)"
+    },
+    "suggestedPackages": "Suggested Libraries & Tools",
+    "selectedPackagesCount": "{{count}} packages",
+    "installLanguage": "Install",
+    "installPackagesOnly": "Install Selected Packages",
+    "installSelected": "Install Selected ({{count}})",
+    "noMatch": "No matching languages found."
+  },
+  "profiles": {
+    "title": "Learning & Dev Profiles",
+    "subtitle": "Curated toolchain bundles by track — customize which tools and libraries to install.",
+    "includesTools": "Included Tools ({{selected}}/{{total}})",
+    "optionalPackages": "Included Libraries",
+    "includeVscode": "Include VS Code & recommended extensions",
+    "extensionsLabel": "VS Code Extensions ({{count}})",
+    "installProfile": "Install Selected ({{count}})",
+    "items": {
+      "python-ai": {
+        "name": "AI / Machine Learning & Data Science",
+        "description": "AI/ML stack with Python (uv), JupyterLab, NumPy, pandas, FastAPI, Docker, and VS Code."
+      },
+      "mobile-app": {
+        "name": "App Dev (Mobile & Cross-Platform)",
+        "description": "Cross-platform & mobile app development with Flutter, Dart, Kotlin, JDK, and Android tools."
+      },
+      "web-docker": {
+        "name": "Full-Stack Web & Cloud",
+        "description": "Modern web stack with Node.js (fnm), TypeScript, Vite, Docker, Git, and VS Code."
+      },
+      "backend-systems": {
+        "name": "Backend Systems & Microservices (Go / Rust)",
+        "description": "High-performance APIs, CLIs, and distributed systems with Go, Rust, and Docker."
+      },
+      "enterprise-backend": {
+        "name": "Enterprise Backend (Java / C# .NET)",
+        "description": "Enterprise stack with OpenJDK 21, .NET 8 SDK, Maven/Gradle, EF Core, and Docker."
+      },
+      "data-analytics": {
+        "name": "Data Analytics & Scientific Computing",
+        "description": "Statistical analysis and scientific computing with Python, R (tidyverse), and Julia."
+      },
+      "cpp-starter": {
+        "name": "C/C++ & Competitive Programming",
+        "description": "Essential C/C++ toolkit with compiler, CMake, GDB, Git, and VS Code."
+      }
+    }
+  },
+  "doctor": {
+    "title": "Environment Doctor",
+    "subtitle": "Diagnose broken PATH entries, version conflicts, and Docker permission issues.",
+    "scanHealth": "Scan Health",
+    "scanning": "Scanning Health...",
+    "autoFix": "Auto-Fix",
+    "fixing": "Fixing...",
+    "fixed": "Fixed",
+    "manualFixOnly": "Manual fix required",
+    "relatedTool": "Tool: {{tool}}",
+    "healthyTitle": "Your environment looks healthy!",
+    "healthyDesc": "No PATH, version conflict, or permission issues were detected.",
+    "promptScanTitle": "Ready to run diagnostics",
+    "promptScanDesc": "Click \"Scan Health\" to inspect PATH variables, tool conflicts, and Docker status.",
+    "issuesFound": "{{count}} issue(s) detected",
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Customize language, appearance, and check for application updates.",
+    "language": {
+      "title": "Language",
+      "description": "Switch the interface between English and Vietnamese immediately.",
+      "en": "English",
+      "vi": "Tiếng Việt"
+    },
+    "theme": {
+      "title": "Appearance",
+      "description": "Choose between Dark and Light mode.",
+      "dark": "Dark Mode",
+      "light": "Light Mode"
+    },
+    "updates": {
+      "title": "Application Updates",
+      "description": "Check for signed releases via Tauri Updater.",
+      "currentVersion": "Current version: {{version}}",
+      "checkButton": "Check for Updates",
+      "checking": "Checking...",
+      "upToDate": "You are on the latest version.",
+      "available": "New version available: {{version}}",
+      "installButton": "Download & Install Update",
+      "installing": "Downloading update...",
+      "error": "Update check failed: {{message}}",
+      "desktopOnly": "Update checks are only available in the Tauri desktop app (\"npm run tauri dev\" or installed build)."
+    },
+    "developer": {
+      "title": "Developer Information",
+      "description": "Author and maintainer of Code ENV.",
+      "nameLabel": "Developer",
+      "nameValue": "Lê Võ Đăng Khoa",
+      "roleLabel": "Focus",
+      "roleValue": "Data Science and AI",
+      "contactLabel": "Contact",
+      "contactUrl": "https://khoadang.site",
+      "contactDisplay": "khoadang.site"
+    },
+    "integrity": {
+      "title": "Application Integrity Verification",
+      "description": "Inspect embedded SHA-256 recipe manifest and HTTPS download policy.",
+      "verifyButton": "Verify Integrity",
+      "verifying": "Verifying...",
+      "recipesCount": "Bundled recipes",
+      "manifestHash": "Manifest SHA-256",
+      "httpsPolicy": "Download policy",
+      "httpsOnly": "HTTPS-only + SHA-256 verification",
+      "updaterKey": "Ed25519 Updater Key",
+      "configured": "Configured",
+      "pendingKey": "Release key pending (Dev)"
+    }
+  },
+  "network": {
+    "checking": "Checking network...",
+    "online": "Online · Ready to download",
+    "onlineLatency": "Online ({{ms}} ms)",
+    "offline": "Offline · Local features only",
+    "offlineBanner": "No internet connection detected. Local scanning and Doctor still work, but installing or updating requires internet access."
+  },
+  "terminal": {
+    "title": "Installation Output",
+    "idle": "Idle",
+    "running": "Running",
+    "completedWithErrors": "Completed with {{count}} failed item(s)",
+    "allCompleted": "All tasks completed",
+    "retryFailed": "Retry Failed ({{count}})",
+    "autoScroll": "Auto-scroll",
+    "empty": "Waiting for installation logs...",
+    "showLog": "Show Terminal",
+    "hideLog": "Hide Terminal"
+  }
+}

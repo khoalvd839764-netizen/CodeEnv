@@ -1,0 +1,52 @@
+{
+  "id": "vscode",
+  "name": "Visual Studio Code",
+  "description": "Trình soạn thảo mã nguồn VS Code kèm danh sách extension phổ biến theo từng Profile",
+  "category": "ide",
+  "detect": {
+    "commands": [
+      "code --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Microsoft.VisualStudioCode",
+      "url": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y wget gpg apt-transport-https && wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg && sudo install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg && rm -f packages.microsoft.gpg && echo \"deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main\" | sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null && sudo apt-get update && sudo apt-get install -y code",
+      "dnf": "sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc && printf \"[code]\\nname=Visual Studio Code\\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\\nenabled=1\\ngpgcheck=1\\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc\\n\" | sudo tee /etc/yum.repos.d/vscode.repo > /dev/null && sudo dnf install -y code",
+      "pacman": "sudo pacman -S --noconfirm code",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "post_install": {
+    "add_to_path": [
+      "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\bin"
+    ],
+    "verify_command": "code --version"
+  },
+  "extensions": {
+    "common": [
+      "eamodio.gitlens"
+    ],
+    "cpp": [
+      "ms-vscode.cpptools",
+      "ms-vscode.cmake-tools"
+    ],
+    "python": [
+      "ms-python.python",
+      "charliermarsh.ruff"
+    ],
+    "web_docker": [
+      "ms-azuretools.vscode-docker",
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode"
+    ]
+  }
+}

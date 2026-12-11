@@ -1,0 +1,87 @@
+{
+  "id": "nodejs",
+  "name": "Node.js (via fnm)",
+  "description": "Cài đặt và chuyển đổi nhiều phiên bản Node.js LTS ở user-space bằng fnm",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "fnm --version",
+      "node --version",
+      "npm --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Schniz.fnm",
+      "url": "https://fnm.vercel.app/install",
+      "sha256": null,
+      "requires_admin": false,
+      "versions": ["--lts", "22", "20"],
+      "default_version": "--lts",
+      "post_setup_command": "fnm install --lts && fnm default lts-latest"
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl unzip && curl -fsSL https://fnm.vercel.app/install | bash && \"$HOME/.local/share/fnm/fnm\" install --lts",
+      "dnf": "sudo dnf install -y curl unzip && curl -fsSL https://fnm.vercel.app/install | bash && \"$HOME/.local/share/fnm/fnm\" install --lts",
+      "pacman": "sudo pacman -S --noconfirm fnm && fnm install --lts",
+      "script": "curl -fsSL https://fnm.vercel.app/install | bash && \"$HOME/.local/share/fnm/fnm\" install --lts",
+      "requires_admin": false,
+      "versions": ["--lts", "22", "20"],
+      "default_version": "--lts"
+    }
+  },
+  "post_install": {
+    "add_to_path": [
+      "%LOCALAPPDATA%\\fnm_multishells",
+      "$HOME/.local/share/fnm"
+    ],
+    "verify_command": "fnm exec --using=lts-latest node --version"
+  },
+  "upgrade_command": "fnm install --lts && fnm default lts-latest",
+  "optional_packages": [
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "description": "Trình quản lý gói Node.js nhanh và tiết kiệm dung lượng ổ đĩa",
+      "default_selected": true,
+      "install_command": "npm install -g pnpm"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "description": "Trình biên dịch TypeScript (tsc) toàn cục",
+      "default_selected": true,
+      "install_command": "npm install -g typescript"
+    },
+    {
+      "id": "tsx",
+      "name": "tsx",
+      "description": "Chạy trực tiếp file TypeScript bằng Node.js không cần bước build",
+      "default_selected": false,
+      "install_command": "npm install -g tsx"
+    },
+    {
+      "id": "eslint",
+      "name": "ESLint",
+      "description": "Công cụ phân tích tĩnh phát hiện lỗi JavaScript/TypeScript",
+      "default_selected": false,
+      "install_command": "npm install -g eslint"
+    },
+    {
+      "id": "prettier",
+      "name": "Prettier",
+      "description": "Trình định dạng code chuẩn cho JS/TS/CSS/JSON",
+      "default_selected": true,
+      "install_command": "npm install -g prettier"
+    },
+    {
+      "id": "vite",
+      "name": "Vite",
+      "description": "Công cụ khởi tạo và build frontend siêu nhanh",
+      "default_selected": false,
+      "install_command": "npm install -g create-vite"
+    }
+  ]
+}

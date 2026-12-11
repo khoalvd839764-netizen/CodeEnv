@@ -1,0 +1,59 @@
+{
+  "id": "lua",
+  "name": "Lua & LuaRocks",
+  "description": "Ngôn ngữ kịch bản siêu nhẹ cho nhúng, game engine và cấu hình Neovim",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "lua -v",
+      "luarocks --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "DEVCOM.Lua",
+      "url": "https://luabinaries.sourceforge.net/",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y lua5.4 liblua5.4-dev luarocks",
+      "dnf": "sudo dnf install -y lua lua-devel luarocks",
+      "pacman": "sudo pacman -S --noconfirm lua luarocks",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "luarocks",
+      "name": "LuaRocks",
+      "description": "Trình quản lý gói và module chuẩn cho Lua",
+      "default_selected": true,
+      "install_command": "winget install --id LuaRocks.LuaRocks --exact --silent || sudo apt-get install -y luarocks"
+    },
+    {
+      "id": "luacheck",
+      "name": "luacheck",
+      "description": "Công cụ phân tích tĩnh và linter cho mã nguồn Lua",
+      "default_selected": false,
+      "install_command": "luarocks install luacheck"
+    },
+    {
+      "id": "stylua",
+      "name": "StyLua",
+      "description": "Trình định dạng code Lua tốc độ cao",
+      "default_selected": false,
+      "install_command": "winget install --id JohnnyMorganz.StyLua --exact --silent || cargo install stylua"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\.luarocks\\bin",
+      "$HOME/.luarocks/bin"
+    ],
+    "verify_command": "lua -v"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "swift",
+  "name": "Swift Toolchain",
+  "description": "Ngôn ngữ lập trình nhanh, an toàn của Apple hỗ trợ Linux và Windows",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "swift --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Swift.Toolchain",
+      "url": "https://www.swift.org/install/windows/",
+      "sha256": null,
+      "requires_admin": true
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl binutils git gnupg2 libc6-dev libcurl4-openssl-dev libedit2 libgcc-11-dev libpython3-dev libsqlite3-dev libstdc++-11-dev libxml2-dev libz3-dev pkg-config tzdata unzip zlib1g-dev && curl -fsSL https://download.swift.org/swiftly/linux/swiftly-x86_64.tar.gz -o /tmp/swiftly.tar.gz && tar -xzf /tmp/swiftly.tar.gz -C /tmp && /tmp/swiftly init --assume-yes && rm -f /tmp/swiftly.tar.gz /tmp/swiftly",
+      "dnf": "sudo dnf install -y curl binutils gcc git glibc-static libcurl-devel libedit libicu libsqlite3x-devel libxml2-devel python3-devel tar tzdata unzip zlib-devel && curl -fsSL https://download.swift.org/swiftly/linux/swiftly-x86_64.tar.gz -o /tmp/swiftly.tar.gz && tar -xzf /tmp/swiftly.tar.gz -C /tmp && /tmp/swiftly init --assume-yes && rm -f /tmp/swiftly.tar.gz /tmp/swiftly",
+      "pacman": "sudo pacman -S --noconfirm swift-language",
+      "script": "curl -fsSL https://download.swift.org/swiftly/linux/swiftly-x86_64.tar.gz -o /tmp/swiftly.tar.gz && tar -xzf /tmp/swiftly.tar.gz -C /tmp && /tmp/swiftly init --assume-yes && rm -f /tmp/swiftly.tar.gz /tmp/swiftly",
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "swift-format",
+      "name": "swift-format",
+      "description": "Công cụ định dạng và lint code Swift chính thức",
+      "default_selected": true,
+      "install_command": "swift package --version"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "$HOME/.local/share/swiftly/bin"
+    ],
+    "verify_command": "swift --version"
+  }
+}

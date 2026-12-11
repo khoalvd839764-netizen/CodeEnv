@@ -1,0 +1,151 @@
+{
+  "profiles": [
+    {
+      "id": "python-ai",
+      "name": "AI / Machine Learning & Data Science",
+      "description": "Lộ trình AI/ML với Python (uv), JupyterLab, NumPy, pandas, FastAPI, Docker và VS Code",
+      "recipes": [
+        "git",
+        "python",
+        "docker",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "python": ["pip", "ipython", "jupyterlab", "numpy", "pandas", "fastapi", "ruff"]
+      },
+      "vscode_extensions": [
+        "ms-python.python",
+        "ms-toolsai.jupyter",
+        "charliermarsh.ruff",
+        "eamodio.gitlens"
+      ]
+    },
+    {
+      "id": "mobile-app",
+      "name": "App Dev (Mobile & Cross-Platform)",
+      "description": "Phát triển ứng dụng iOS/Android & đa nền tảng với Flutter, Dart, Kotlin, JDK và Android tools",
+      "recipes": [
+        "git",
+        "flutter",
+        "kotlin",
+        "java",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "flutter": ["flutter-doctor", "android-cmdline-tools"],
+        "kotlin": ["gradle", "ktlint"],
+        "java": ["gradle"]
+      },
+      "vscode_extensions": [
+        "Dart-Code.flutter",
+        "Dart-Code.dart-code",
+        "fwcd.kotlin",
+        "eamodio.gitlens"
+      ]
+    },
+    {
+      "id": "web-docker",
+      "name": "Full-Stack Web & Cloud",
+      "description": "Phát triển Web hiện đại với Node.js (fnm), TypeScript, Vite, Docker, Git và VS Code",
+      "recipes": [
+        "git",
+        "nodejs",
+        "docker",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "nodejs": ["pnpm", "typescript", "tsx", "eslint", "prettier", "vite"]
+      },
+      "vscode_extensions": [
+        "ms-azuretools.vscode-docker",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "eamodio.gitlens"
+      ]
+    },
+    {
+      "id": "backend-systems",
+      "name": "Backend Systems & Microservices (Go / Rust)",
+      "description": "Xây dựng API, CLI và hệ thống phân tán hiệu năng cao với Go, Rust, Docker",
+      "recipes": [
+        "git",
+        "go",
+        "rust",
+        "docker",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "go": ["gopls", "delve", "golangci-lint"],
+        "rust": ["clippy", "rustfmt"]
+      },
+      "vscode_extensions": [
+        "golang.go",
+        "rust-lang.rust-analyzer",
+        "ms-azuretools.vscode-docker",
+        "eamodio.gitlens"
+      ]
+    },
+    {
+      "id": "enterprise-backend",
+      "name": "Enterprise Backend (Java / C# .NET)",
+      "description": "Lộ trình hệ thống doanh nghiệp với OpenJDK 21, .NET 8 SDK, Maven/Gradle, EF Core và Docker",
+      "recipes": [
+        "git",
+        "java",
+        "dotnet",
+        "docker",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "java": ["maven", "gradle"],
+        "dotnet": ["ef", "dotnet-format"]
+      },
+      "vscode_extensions": [
+        "vscjava.vscode-java-pack",
+        "ms-dotnettools.csdevkit",
+        "ms-azuretools.vscode-docker"
+      ]
+    },
+    {
+      "id": "data-analytics",
+      "name": "Data Analytics & Scientific Computing",
+      "description": "Phân tích thống kê & tính toán khoa học chuyên sâu với Python, R (tidyverse) và Julia",
+      "recipes": [
+        "git",
+        "python",
+        "r",
+        "julia",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "python": ["jupyterlab", "numpy", "pandas"],
+        "r": ["tidyverse", "ggplot2", "rmarkdown"],
+        "julia": ["ijulia", "plots", "dataframes"]
+      },
+      "vscode_extensions": [
+        "ms-python.python",
+        "REditorSupport.r",
+        "julialang.language-julia",
+        "ms-toolsai.jupyter"
+      ]
+    },
+    {
+      "id": "cpp-starter",
+      "name": "C/C++ & Competitive Programming",
+      "description": "Bộ công cụ lập trình C/C++ cơ bản gồm trình biên dịch, CMake, GDB, Git và VS Code",
+      "recipes": [
+        "git",
+        "cpp",
+        "vscode"
+      ],
+      "default_optional_packages": {
+        "cpp": ["cmake", "gdb", "make"]
+      },
+      "vscode_extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "eamodio.gitlens"
+      ]
+    }
+  ]
+}

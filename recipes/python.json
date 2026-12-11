@@ -1,0 +1,91 @@
+{
+  "id": "python",
+  "name": "Python (via uv)",
+  "description": "Cài đặt và quản lý phiên bản Python siêu nhanh ở user-space bằng uv",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "uv python list --only-installed",
+      "uv --version",
+      "python3 --version",
+      "python --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "astral-sh.uv",
+      "url": "https://astral.sh/uv/install.ps1",
+      "sha256": null,
+      "requires_admin": false,
+      "post_setup_command": "uv python install 3.12"
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl ca-certificates && curl -LsSf https://astral.sh/uv/install.sh | sh && \"$HOME/.local/bin/uv\" python install 3.12",
+      "dnf": "sudo dnf install -y curl ca-certificates && curl -LsSf https://astral.sh/uv/install.sh | sh && \"$HOME/.local/bin/uv\" python install 3.12",
+      "pacman": "sudo pacman -S --noconfirm uv && uv python install 3.12",
+      "script": "curl -LsSf https://astral.sh/uv/install.sh | sh && \"$HOME/.local/bin/uv\" python install 3.12",
+      "requires_admin": false
+    }
+  },
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\.local\\bin",
+      "$HOME/.local/bin"
+    ],
+    "verify_command": "uv run python --version"
+  },
+  "upgrade_command": "uv python install 3.13 && uv self update || uv python upgrade",
+  "optional_packages": [
+    {
+      "id": "pip",
+      "name": "pip",
+      "description": "Trình cài đặt gói Python truyền thống (kèm venv)",
+      "default_selected": true,
+      "install_command": "uv pip install --system pip"
+    },
+    {
+      "id": "ipython",
+      "name": "IPython",
+      "description": "Interactive Python shell mạnh mẽ với autocomplete và syntax highlight",
+      "default_selected": true,
+      "install_command": "uv tool install ipython"
+    },
+    {
+      "id": "jupyterlab",
+      "name": "JupyterLab",
+      "description": "Môi trường notebook tương tác cho khoa học dữ liệu & AI",
+      "default_selected": false,
+      "install_command": "uv tool install jupyterlab"
+    },
+    {
+      "id": "numpy",
+      "name": "NumPy",
+      "description": "Thư viện tính toán mảng số học cốt lõi",
+      "default_selected": true,
+      "install_command": "uv pip install --system numpy"
+    },
+    {
+      "id": "pandas",
+      "name": "pandas",
+      "description": "Thư viện phân tích và xử lý dữ liệu dạng bảng",
+      "default_selected": false,
+      "install_command": "uv pip install --system pandas"
+    },
+    {
+      "id": "fastapi",
+      "name": "FastAPI",
+      "description": "Web API framework hiệu năng cao hỗ trợ OpenAPI tự động",
+      "default_selected": false,
+      "install_command": "uv pip install --system fastapi uvicorn"
+    },
+    {
+      "id": "ruff",
+      "name": "Ruff",
+      "description": "Linter và formatter Python siêu nhanh viết bằng Rust",
+      "default_selected": true,
+      "install_command": "uv tool install ruff"
+    }
+  ]
+}

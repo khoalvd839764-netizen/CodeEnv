@@ -1,0 +1,61 @@
+{
+  "id": "haskell",
+  "name": "Haskell (via GHCup)",
+  "description": "Ngôn ngữ lập trình hàm thuần túy với hệ thống kiểu tĩnh mạnh mẽ",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "ghc --version",
+      "ghcup --version",
+      "cabal --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Haskell.GHCup",
+      "url": "https://www.haskell.org/ghcup/",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y build-essential curl libffi-dev libgmp-dev libncurses-dev && BOOTSTRAP_HASKELL_NONINTERACTIVE=1 curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh",
+      "dnf": "sudo dnf install -y gcc gmp-devel ncurses-devel libffi-devel curl && BOOTSTRAP_HASKELL_NONINTERACTIVE=1 curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh",
+      "pacman": "sudo pacman -S --noconfirm ghcup-hs-bin",
+      "script": "BOOTSTRAP_HASKELL_NONINTERACTIVE=1 curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh",
+      "requires_admin": false
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "cabal",
+      "name": "Cabal",
+      "description": "Công cụ build và quản lý gói chuẩn cho Haskell",
+      "default_selected": true,
+      "install_command": "ghcup install cabal recommended"
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "description": "Công cụ phát triển dự án Haskell với snapshot tái lập",
+      "default_selected": false,
+      "install_command": "ghcup install stack recommended"
+    },
+    {
+      "id": "hls",
+      "name": "Haskell Language Server (HLS)",
+      "description": "Language Server hỗ trợ IDE/VS Code cho Haskell",
+      "default_selected": true,
+      "install_command": "ghcup install hls recommended"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\.ghcup\\bin",
+      "$HOME/.ghcup/bin",
+      "$HOME/.cabal/bin"
+    ],
+    "verify_command": "ghc --version"
+  }
+}

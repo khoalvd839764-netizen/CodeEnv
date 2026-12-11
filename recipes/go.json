@@ -1,0 +1,66 @@
+{
+  "id": "go",
+  "name": "Go (Golang)",
+  "description": "Ngôn ngữ lập trình Go hiệu năng cao cho backend, CLI và cloud-native",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "go version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "GoLang.Go",
+      "url": "https://go.dev/dl/",
+      "sha256": null,
+      "requires_admin": true
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y curl tar && curl -fsSL https://go.dev/dl/go1.23.4.linux-amd64.tar.gz -o /tmp/go.tar.gz && sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf /tmp/go.tar.gz && rm -f /tmp/go.tar.gz",
+      "dnf": "sudo dnf install -y golang",
+      "pacman": "sudo pacman -S --noconfirm go",
+      "script": "curl -fsSL https://go.dev/dl/go1.23.4.linux-amd64.tar.gz -o /tmp/go.tar.gz && sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf /tmp/go.tar.gz && rm -f /tmp/go.tar.gz",
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "gopls",
+      "name": "gopls",
+      "description": "Go Language Server chính thức hỗ trợ IDE/VS Code",
+      "default_selected": true,
+      "install_command": "go install golang.org/x/tools/gopls@latest"
+    },
+    {
+      "id": "delve",
+      "name": "Delve (dlv)",
+      "description": "Trình gỡ lỗi (debugger) chuẩn cho Go",
+      "default_selected": true,
+      "install_command": "go install github.com/go-delve/delve/cmd/dlv@latest"
+    },
+    {
+      "id": "golangci-lint",
+      "name": "golangci-lint",
+      "description": "Bộ linter tổng hợp tốc độ cao cho dự án Go",
+      "default_selected": false,
+      "install_command": "go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest"
+    },
+    {
+      "id": "air",
+      "name": "Air",
+      "description": "Công cụ live-reload khi phát triển web app với Go",
+      "default_selected": false,
+      "install_command": "go install github.com/air-verse/air@latest"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\go\\bin",
+      "/usr/local/go/bin",
+      "$HOME/go/bin"
+    ],
+    "verify_command": "go version"
+  }
+}

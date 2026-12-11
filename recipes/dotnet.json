@@ -1,0 +1,53 @@
+{
+  "id": "dotnet",
+  "name": "C# / .NET SDK",
+  "description": "Bộ phát triển .NET 8 LTS cho C#, ASP.NET Core và ứng dụng đa nền tảng",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "dotnet --version",
+      "dotnet --list-sdks"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Microsoft.DotNet.SDK.8",
+      "url": "https://dotnet.microsoft.com/en-us/download",
+      "sha256": null,
+      "requires_admin": true
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y dotnet-sdk-8.0",
+      "dnf": "sudo dnf install -y dotnet-sdk-8.0",
+      "pacman": "sudo pacman -S --noconfirm dotnet-sdk",
+      "script": "curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0",
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "ef",
+      "name": "Entity Framework Core CLI (dotnet-ef)",
+      "description": "Công cụ migration và quản lý cơ sở dữ liệu cho EF Core",
+      "default_selected": true,
+      "install_command": "dotnet tool install --global dotnet-ef"
+    },
+    {
+      "id": "dotnet-format",
+      "name": "dotnet-format",
+      "description": "Công cụ định dạng code chuẩn theo .editorconfig cho C#",
+      "default_selected": false,
+      "install_command": "dotnet tool install --global dotnet-format"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "%USERPROFILE%\\.dotnet\\tools",
+      "$HOME/.dotnet",
+      "$HOME/.dotnet/tools"
+    ],
+    "verify_command": "dotnet --version"
+  }
+}

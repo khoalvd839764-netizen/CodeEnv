@@ -1,0 +1,34 @@
+{
+  "id": "git",
+  "name": "Git",
+  "description": "Hệ thống quản lý phiên bản phân tán Git",
+  "category": "tool",
+  "detect": {
+    "commands": [
+      "git --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "Git.Git",
+      "url": "https://git-scm.com/downloads/win",
+      "sha256": null,
+      "requires_admin": false
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y git",
+      "dnf": "sudo dnf install -y git",
+      "pacman": "sudo pacman -S --noconfirm git",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "post_install": {
+    "add_to_path": [
+      "C:\\Program Files\\Git\\cmd"
+    ],
+    "verify_command": "git --version"
+  }
+}

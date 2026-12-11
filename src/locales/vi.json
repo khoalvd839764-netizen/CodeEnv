@@ -1,0 +1,260 @@
+{
+  "app": {
+    "name": "Code ENV",
+    "tagline": "Trình thiết lập môi trường lập trình",
+    "version": "v0.1.0"
+  },
+  "nav": {
+    "dashboard": "Tổng quan",
+    "languages": "Setup Ngôn ngữ",
+    "profiles": "Gói lộ trình",
+    "doctor": "Chẩn đoán",
+    "settings": "Cài đặt"
+  },
+  "common": {
+    "refresh": "Làm mới",
+    "loading": "Đang tải...",
+    "error": "Lỗi",
+    "ipcNotice": "Thông báo kết nối Backend",
+    "retry": "Thử lại",
+    "install": "Cài đặt",
+    "installing": "Đang cài đặt...",
+    "clear": "Xóa log",
+    "close": "Đóng",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn",
+    "selectAll": "Chọn tất cả",
+    "deselectAll": "Bỏ chọn tất cả",
+    "none": "Không có",
+    "unknown": "Không rõ",
+    "showDetails": "Xem chi tiết",
+    "hideDetails": "Ẩn chi tiết"
+  },
+  "mockBanner": {
+    "text": "Đang dùng dữ liệu mô phỏng (chế độ dev trình duyệt). Các thay đổi không tác động lên hệ thống thật."
+  },
+  "backendOffline": {
+    "title": "Chưa kết nối được với backend Tauri",
+    "description": "Giao diện đang mở trên trình duyệt nên không thể quét hoặc cài đặt công cụ trên máy. Hãy khởi chạy ứng dụng bằng lệnh \"npm run tauri dev\" để dùng đầy đủ tính năng.",
+    "retry": "Thử lại"
+  },
+  "errors": {
+    "backend_unavailable": {
+      "title": "Backend Tauri không khả dụng",
+      "description": "Mở ứng dụng qua \"npm run tauri dev\" hoặc bản desktop để kết nối tới backend Rust."
+    },
+    "rust_error": {
+      "title": "Lệnh hệ thống từ backend trả về lỗi",
+      "description": "Kiểm tra lại quyền truy cập hoặc thông báo lỗi bên dưới rồi thử chạy lại."
+    },
+    "unknown": {
+      "title": "Phát sinh lỗi không xác định",
+      "description": "Thử tải lại dữ liệu hoặc mở Terminal để xem chi tiết."
+    }
+  },
+  "status": {
+    "ready": "Sẵn sàng",
+    "missing": "Chưa cài",
+    "error": "Lỗi",
+    "pending": "Đang chờ",
+    "checking": "Đang kiểm tra",
+    "prerequisites": "Cài phụ thuộc",
+    "installing": "Đang cài đặt",
+    "verifying": "Đang xác minh",
+    "completed": "Hoàn tất",
+    "failed": "Thất bại",
+    "skipped": "Đã bỏ qua",
+    "updateAvailable": "Có bản mới ({{version}})"
+  },
+  "dashboard": {
+    "title": "Bảng điều khiển Môi trường",
+    "subtitle": "Quét cấu hình máy và cài đặt nhanh các công cụ lập trình cốt lõi.",
+    "systemInfo": "Thông tin Hệ thống",
+    "os": "Hệ điều hành",
+    "distro": "Bản phân phối",
+    "arch": "Kiến trúc CPU",
+    "rescan": "Quét lại máy",
+    "scanning": "Đang quét...",
+    "environmentsTitle": "Môi trường hỗ trợ",
+    "environmentsCount": "{{count}} gói",
+    "selectedCount": "Đã chọn {{count}}",
+    "installSelected": "Cài đặt đã chọn ({{count}})",
+    "noRecipes": "Không tìm thấy recipe môi trường nào.",
+    "updatesBannerTitle": "Có {{count}} công cụ/ngôn ngữ có bản cập nhật mới",
+    "updatesBannerDesc": "Nâng cấp trực tiếp hoặc mở tab Setup Ngôn ngữ để cập nhật.",
+    "updateNow": "Cập nhật",
+    "openLanguages": "Mở Setup Ngôn ngữ",
+    "prerequisitesLabel": "Yêu cầu trước:",
+    "versionLabel": "Phiên bản:",
+    "compilerLabel": "Trình biên dịch C/C++ (Windows)",
+    "compilers": {
+      "winlibs": "WinLibs (MinGW-w64 GCC) — Khuyên dùng",
+      "msys2": "MSYS2 (MinGW-w64 + pacman)",
+      "llvm": "LLVM / Clang"
+    },
+    "category": {
+      "language": "Ngôn ngữ",
+      "compiler": "Trình biên dịch",
+      "container": "Container",
+      "tool": "Công cụ",
+      "ide": "IDE",
+      "other": "Khác"
+    }
+  },
+  "languages": {
+    "title": "Setup Ngôn ngữ Lập trình",
+    "subtitle": "Chọn ngôn ngữ theo nhóm và tick chọn các thư viện/công cụ gợi ý đi kèm.",
+    "searchPlaceholder": "Tìm ngôn ngữ hoặc thư viện (vd: python, pandas, rust...)",
+    "allGroups": "Tất cả",
+    "statusAll": "Tất cả",
+    "statusInstalled": "Đã cài",
+    "statusMissing": "Chưa cài",
+    "statusUpdates": "Có bản mới",
+    "latestVersionLabel": "Bản mới nhất:",
+    "upgradeButton": "Cập nhật lên {{version}}",
+    "selectLanguagePrompt": "Chọn một ngôn ngữ ở danh sách bên trái để xem chi tiết và thư viện đi kèm.",
+    "groups": {
+      "core": "Phổ biến & Nền tảng (Đợt 1)",
+      "backend": "Hệ thống & Backend (Đợt 2)",
+      "specialized": "Mobile, Data & Chuyên ngành (Đợt 3)"
+    },
+    "suggestedPackages": "Thư viện / Công cụ gợi ý đi kèm",
+    "selectedPackagesCount": "{{count}} gói đi kèm",
+    "installLanguage": "Cài đặt",
+    "installPackagesOnly": "Cài thêm gói đã chọn",
+    "installSelected": "Cài đặt đã chọn ({{count}})",
+    "noMatch": "Không tìm thấy ngôn ngữ phù hợp."
+  },
+  "profiles": {
+    "title": "Gói Lộ trình Lập trình",
+    "subtitle": "Các bộ công cụ theo từng hướng làm việc — tick chọn hoặc bỏ bớt từng thành phần & thư viện trước khi cài.",
+    "includesTools": "Thành phần trong gói ({{selected}}/{{total}})",
+    "optionalPackages": "Thư viện đi kèm",
+    "includeVscode": "Cài kèm VS Code & extension khuyên dùng",
+    "extensionsLabel": "VS Code Extensions ({{count}})",
+    "installProfile": "Cài đặt Gói đã chọn ({{count}})",
+    "items": {
+      "python-ai": {
+        "name": "AI / Machine Learning & Data Science",
+        "description": "Lộ trình AI/ML với Python (uv), JupyterLab, NumPy, pandas, FastAPI, Docker và VS Code."
+      },
+      "mobile-app": {
+        "name": "App Dev (Mobile & Cross-Platform)",
+        "description": "Phát triển ứng dụng iOS/Android & đa nền tảng với Flutter, Dart, Kotlin, JDK và Android tools."
+      },
+      "web-docker": {
+        "name": "Full-Stack Web & Cloud",
+        "description": "Phát triển Web hiện đại với Node.js (fnm), TypeScript, Vite, Docker, Git và VS Code."
+      },
+      "backend-systems": {
+        "name": "Backend Systems & Microservices (Go / Rust)",
+        "description": "Xây dựng API, CLI và hệ thống phân tán hiệu năng cao với Go, Rust và Docker."
+      },
+      "enterprise-backend": {
+        "name": "Enterprise Backend (Java / C# .NET)",
+        "description": "Lộ trình hệ thống doanh nghiệp với OpenJDK 21, .NET 8 SDK, Maven/Gradle, EF Core và Docker."
+      },
+      "data-analytics": {
+        "name": "Data Analytics & Scientific Computing",
+        "description": "Phân tích thống kê & tính toán khoa học chuyên sâu với Python, R (tidyverse) và Julia."
+      },
+      "cpp-starter": {
+        "name": "C/C++ & Competitive Programming",
+        "description": "Bộ công cụ lập trình C/C++ cơ bản gồm trình biên dịch, CMake, GDB, Git và VS Code."
+      }
+    }
+  },
+  "doctor": {
+    "title": "Chẩn đoán Môi trường (Doctor)",
+    "subtitle": "Phát hiện lỗi thiếu PATH, xung đột phiên bản và quyền Docker daemon.",
+    "scanHealth": "Kiểm tra sức khỏe",
+    "scanning": "Đang chẩn đoán...",
+    "autoFix": "Tự động sửa",
+    "fixing": "Đang sửa...",
+    "fixed": "Đã sửa",
+    "manualFixOnly": "Cần xử lý thủ công",
+    "relatedTool": "Công cụ: {{tool}}",
+    "healthyTitle": "Môi trường của bạn đang hoạt động tốt!",
+    "healthyDesc": "Không phát hiện lỗi PATH, xung đột phiên bản hay quyền truy cập nào.",
+    "promptScanTitle": "Sẵn sàng kiểm tra hệ thống",
+    "promptScanDesc": "Nhấn \"Kiểm tra sức khỏe\" để quét biến PATH, xung đột công cụ và trạng thái Docker.",
+    "issuesFound": "Phát hiện {{count}} vấn đề",
+    "severity": {
+      "info": "Thông tin",
+      "warning": "Cảnh báo",
+      "error": "Nghiêm trọng"
+    }
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "subtitle": "Tùy chỉnh ngôn ngữ, giao diện và kiểm tra phiên bản mới.",
+    "language": {
+      "title": "Ngôn ngữ hiển thị",
+      "description": "Chuyển đổi tức thì giữa Tiếng Anh và Tiếng Việt.",
+      "en": "English",
+      "vi": "Tiếng Việt"
+    },
+    "theme": {
+      "title": "Giao diện (Theme)",
+      "description": "Chọn chế độ Sáng (Light) hoặc Tối (Dark).",
+      "dark": "Chế độ Tối (Dark)",
+      "light": "Chế độ Sáng (Light)"
+    },
+    "updates": {
+      "title": "Cập nhật Ứng dụng",
+      "description": "Kiểm tra bản phát hành có chữ ký số qua Tauri Updater.",
+      "currentVersion": "Phiên bản hiện tại: {{version}}",
+      "checkButton": "Kiểm tra cập nhật",
+      "checking": "Đang kiểm tra...",
+      "upToDate": "Bạn đang dùng phiên bản mới nhất.",
+      "available": "Có phiên bản mới: {{version}}",
+      "installButton": "Tải & Cài đặt bản mới",
+      "installing": "Đang tải bản cập nhật...",
+      "error": "Không thể kiểm tra cập nhật: {{message}}",
+      "desktopOnly": "Chỉ kiểm tra cập nhật khi chạy ứng dụng desktop (\"npm run tauri dev\" hoặc bản cài đặt)."
+    },
+    "developer": {
+      "title": "Thông tin Nhà phát triển",
+      "description": "Tác giả phát triển và bảo trì ứng dụng Code ENV.",
+      "nameLabel": "Developer",
+      "nameValue": "Lê Võ Đăng Khoa",
+      "roleLabel": "Chuyên môn",
+      "roleValue": "Data Science and AI",
+      "contactLabel": "Liên hệ",
+      "contactUrl": "https://khoadang.site",
+      "contactDisplay": "khoadang.site"
+    },
+    "integrity": {
+      "title": "Xác minh Toàn vẹn Ứng dụng",
+      "description": "Kiểm tra chữ ký manifest recipes SHA-256 và chính sách tải an toàn HTTPS.",
+      "verifyButton": "Xác minh ngay",
+      "verifying": "Đang xác minh...",
+      "recipesCount": "Recipes nhúng sẵn",
+      "manifestHash": "Manifest SHA-256",
+      "httpsPolicy": "Chính sách tải",
+      "httpsOnly": "Chỉ cho phép HTTPS + kiểm tra SHA-256",
+      "updaterKey": "Khóa Ed25519 Updater",
+      "configured": "Đã cấu hình",
+      "pendingKey": "Chưa gắn khóa phát hành (Dev)"
+    }
+  },
+  "network": {
+    "checking": "Đang kiểm tra mạng...",
+    "online": "Đã có mạng · Sẵn sàng tải",
+    "onlineLatency": "Đã có mạng ({{ms}} ms)",
+    "offline": "Không có mạng · Chỉ dùng được tính năng Offline",
+    "offlineBanner": "Máy đang ngoại tuyến. Bạn vẫn xem và chạy Doctor được, nhưng cần kết nối mạng để tải/cài đặt mới."
+  },
+  "terminal": {
+    "title": "Nhật ký Cài đặt (Terminal)",
+    "idle": "Chờ lệnh",
+    "running": "Đang chạy",
+    "completedWithErrors": "Hoàn tất với {{count}} mục bị lỗi",
+    "allCompleted": "Hoàn tất toàn bộ tác vụ",
+    "retryFailed": "Thử lại mục lỗi ({{count}})",
+    "autoScroll": "Tự cuộn",
+    "empty": "Đang chờ log từ tiến trình cài đặt...",
+    "showLog": "Hiện Terminal",
+    "hideLog": "Ẩn Terminal"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "cpp",
+  "name": "C / C++ Toolchain",
+  "description": "Trình biên dịch C/C++, CMake và trình gỡ lỗi (WinLibs/MSYS2/LLVM trên Windows; build-essential trên Linux)",
+  "category": "compiler",
+  "detect": {
+    "commands": [
+      "g++ --version",
+      "gcc --version",
+      "clang++ --version",
+      "cmake --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "BrechtSanders.WinLibs.POSIX.UCRT",
+      "url": "https://github.com/brechtsanders/winlibs_mingw/releases",
+      "sha256": null,
+      "requires_admin": false,
+      "default_option": "winlibs",
+      "options": [
+        {
+          "id": "winlibs",
+          "name": "WinLibs (MinGW-w64 GCC)",
+          "description": "Mặc định: nhẹ, đầy đủ GCC/G++/GDB/CMake không cần cấu hình phức tạp",
+          "method": "winget",
+          "package": "BrechtSanders.WinLibs.POSIX.UCRT",
+          "url": "https://github.com/brechtsanders/winlibs_mingw/releases",
+          "sha256": null,
+          "requires_admin": false
+        },
+        {
+          "id": "msys2",
+          "name": "MSYS2 (MinGW-w64 + pacman)",
+          "description": "Hệ sinh thái POSIX đầy đủ với trình quản lý gói pacman trên Windows",
+          "method": "winget",
+          "package": "MSYS2.MSYS2",
+          "url": "https://www.msys2.org/",
+          "sha256": null,
+          "requires_admin": false
+        },
+        {
+          "id": "llvm",
+          "name": "LLVM / Clang",
+          "description": "Bộ trình biên dịch Clang/LLVM chính thức",
+          "method": "winget",
+          "package": "LLVM.LLVM",
+          "url": "https://releases.llvm.org/",
+          "sha256": null,
+          "requires_admin": true
+        }
+      ]
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y build-essential cmake gdb",
+      "dnf": "sudo dnf groupinstall -y \"Development Tools\" && sudo dnf install -y gcc-c++ cmake gdb",
+      "pacman": "sudo pacman -S --noconfirm base-devel cmake gdb",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "post_install": {
+    "add_to_path": [
+      "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links"
+    ],
+    "verify_command": "g++ --version"
+  },
+  "optional_packages": [
+    {
+      "id": "cmake",
+      "name": "CMake",
+      "description": "Hệ thống cấu hình build đa nền tảng chuẩn cho C/C++",
+      "default_selected": true,
+      "install_command": "winget install --id Kitware.CMake --exact --silent || sudo apt-get install -y cmake"
+    },
+    {
+      "id": "gdb",
+      "name": "GDB",
+      "description": "Trình gỡ lỗi GNU Debugger cho C/C++",
+      "default_selected": true,
+      "install_command": "sudo apt-get install -y gdb"
+    },
+    {
+      "id": "ninja",
+      "name": "Ninja",
+      "description": "Build system siêu nhanh thường dùng kết hợp với CMake",
+      "default_selected": false,
+      "install_command": "winget install --id Ninja-build.Ninja --exact --silent || sudo apt-get install -y ninja-build"
+    },
+    {
+      "id": "make",
+      "name": "GNU Make",
+      "description": "Công cụ tự động hóa build qua Makefile",
+      "default_selected": true,
+      "install_command": "winget install --id GnuWin32.Make --exact --silent || sudo apt-get install -y make"
+    },
+    {
+      "id": "clang-format",
+      "name": "clang-format",
+      "description": "Công cụ định dạng code C/C++ tự động",
+      "default_selected": false,
+      "install_command": "sudo apt-get install -y clang-format"
+    }
+  ]
+}

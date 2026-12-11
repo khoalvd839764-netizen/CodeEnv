@@ -1,0 +1,44 @@
+{
+  "id": "perl",
+  "name": "Perl",
+  "description": "Ngôn ngữ xử lý văn bản, kịch bản hệ thống và tự động hóa lâu đời",
+  "category": "language",
+  "detect": {
+    "commands": [
+      "perl --version"
+    ]
+  },
+  "prerequisites": [],
+  "install": {
+    "windows": {
+      "method": "winget",
+      "package": "StrawberryPerl.StrawberryPerl",
+      "url": "https://strawberryperl.com/",
+      "sha256": null,
+      "requires_admin": true
+    },
+    "linux": {
+      "apt": "sudo apt-get update && sudo apt-get install -y perl build-essential",
+      "dnf": "sudo dnf install -y perl perl-core",
+      "pacman": "sudo pacman -S --noconfirm perl",
+      "script": null,
+      "requires_admin": true
+    }
+  },
+  "optional_packages": [
+    {
+      "id": "cpanminus",
+      "name": "cpanminus (cpanm)",
+      "description": "Trình cài đặt module CPAN gọn nhẹ và nhanh chóng cho Perl",
+      "default_selected": true,
+      "install_command": "sudo apt-get install -y cpanminus || curl -L https://cpanmin.us | perl - App::cpanminus"
+    }
+  ],
+  "post_install": {
+    "add_to_path": [
+      "C:\\Strawberry\\perl\\bin",
+      "$HOME/perl5/bin"
+    ],
+    "verify_command": "perl --version"
+  }
+}

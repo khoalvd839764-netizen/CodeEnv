@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Code ENV",
+  "version": "0.1.0",
+  "identifier": "com.codeenv.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Code ENV",
+        "width": 1100,
+        "height": 740,
+        "minWidth": 900,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: https://asset.localhost data:; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/icon.png"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVBRThBRjYxNEI5REI3MTQKUldRVXQ1MUxZYS9vV3JLVjVpb3ZuRFVRVWdPRlNhOFV0RUcxQXBvRUhtNkhEM2pjUDlXbEY0QmkK",
+      "endpoints": [
+        "https://github.com/khoalvd839764-netizen/CodeEnv/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

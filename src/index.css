@@ -24,3 +24,35 @@
     font-family: var(--font-mono);
   }
 }
+
+/* Dashboard tokens: ink-blue surfaces, status colors carry the meaning. */
+.dash {
+  --d-panel: #ffffff;
+  --d-sunken: #eef2f5;
+  --d-line: #d3dce4;
+  --d-text: #15212c;
+  --d-muted: #5a6d7e;
+  --d-ready: #0e8a5e;
+  --d-missing: #a96a0e;
+  --d-action: #1c66c9;
+  --d-action-text: #ffffff;
+  font-family: "IBM Plex Sans", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  color: var(--d-text);
+}
+
+.dark .dash {
+  --d-panel: #131e2a;
+  --d-sunken: #0d151e;
+  --d-line: #243445;
+  --d-text: #dce5ec;
+  --d-muted: #8499ab;
+  --d-ready: #62d2a2;
+  --d-missing: #f0b44c;
+  --d-action: #4da3ff;
+  --d-action-text: #08121c;
+}
+
+.dash :focus-visible {
+  outline: 2px solid var(--d-action);
+  outline-offset: 2px;
+}

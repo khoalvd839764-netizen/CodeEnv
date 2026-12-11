@@ -114,12 +114,12 @@ function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {mockActive && (
-          <div className="border-b border-indigo-500/20 bg-indigo-500/10 px-5 py-2 text-xs font-medium text-indigo-800 dark:text-indigo-200">
+          <div className="dash border-b border-[var(--d-line)] bg-[color-mix(in_srgb,var(--d-action)_10%,transparent)] px-5 py-2 text-xs font-medium">
             {t("mockBanner.text")}
           </div>
         )}
         {networkStatus && !networkStatus.online && (
-          <div className="border-b border-amber-500/30 bg-amber-500/10 px-5 py-2 text-xs font-medium text-amber-800 dark:text-amber-200">
+          <div className="dash border-b border-[var(--d-missing)] bg-[color-mix(in_srgb,var(--d-missing)_10%,transparent)] px-5 py-2 text-xs font-medium">
             {t("network.offlineBanner")}
           </div>
         )}

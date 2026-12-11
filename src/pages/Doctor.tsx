@@ -11,9 +11,9 @@ import {
 import type { DiagnosticIssue, FixResult, IssueSeverity } from "../types";
 
 const SEVERITY_STYLES: Record<IssueSeverity, string> = {
-  info: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  warning: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  error: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  info: "border-sky-500/30 bg-sky-500/10 text-sky-700",
+  warning: "border-[var(--d-missing)] bg-[color-mix(in_srgb,var(--d-missing)_10%,transparent)] text-[var(--d-missing)]",
+  error: "border-rose-500/30 bg-rose-500/10 text-rose-700",
 };
 
 interface DoctorProps {
@@ -63,13 +63,13 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="dash space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-[22px] font-semibold leading-tight  text-[var(--d-text)]">
             {t("doctor.title")}
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--d-muted)]">
             {t("doctor.subtitle")}
           </p>
         </div>
@@ -78,7 +78,7 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
           type="button"
           disabled={scanning || fixingId !== null}
           onClick={() => void handleScan()}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-500 disabled:opacity-50"
+          className="rounded-lg bg-[var(--d-action)] px-4 py-2 text-xs font-semibold text-[var(--d-action-text)] shadow-xs transition-colors hover:opacity-90 disabled:opacity-50"
         >
           {scanning ? t("doctor.scanning") : t("doctor.scanHealth")}
         </button>
@@ -89,30 +89,30 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
       ) : error ? (
         <ErrorBanner error={error} onRetry={handleScan} />
       ) : scanning ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+        <div className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] p-10 text-center text-sm text-[var(--d-muted)]">
           {t("doctor.scanning")}
         </div>
       ) : !hasScanned ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-slate-700 dark:bg-slate-900/40">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <div className="rounded-lg border border-dashed border-[var(--d-line)] bg-[var(--d-panel)]/60 p-10 text-center">
+          <h2 className="text-base font-semibold text-[var(--d-text)]">
             {t("doctor.promptScanTitle")}
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--d-muted)]">
             {t("doctor.promptScanDesc")}
           </p>
         </div>
       ) : issues.length === 0 ? (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-8 text-center">
-          <h2 className="text-base font-semibold text-emerald-800 dark:text-emerald-200">
+        <div className="rounded-lg border border-[var(--d-ready)] bg-[color-mix(in_srgb,var(--d-ready)_10%,transparent)] p-8 text-center">
+          <h2 className="text-base font-semibold text-[var(--d-ready)]">
             {t("doctor.healthyTitle")}
           </h2>
-          <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
+          <p className="mt-1 text-sm text-[var(--d-ready)]">
             {t("doctor.healthyDesc")}
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-semibold  text-[var(--d-muted)]">
             {t("doctor.issuesFound", { count: issues.length })}
           </div>
 
@@ -124,7 +124,7 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
               return (
                 <div
                   key={issue.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/60"
+                  className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] p-4 shadow-xs"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1.5">
@@ -136,16 +136,16 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
                         >
                           {t(`doctor.severity.${issue.severity}`)}
                         </span>
-                        <h3 className="font-semibold text-slate-900 dark:text-slate-100">
+                        <h3 className="font-semibold text-[var(--d-text)]">
                           {issue.title}
                         </h3>
                         {issue.related_tool && (
-                          <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="rounded bg-[var(--d-sunken)] px-2 py-0.5 font-mono text-[11px] text-[var(--d-text)]">
                             {t("doctor.relatedTool", { tool: issue.related_tool })}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                      <p className="text-sm text-[var(--d-muted)]">
                         {issue.description}
                       </p>
                     </div>
@@ -156,7 +156,7 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
                           type="button"
                           disabled={isFixing || result?.success === true}
                           onClick={() => void handleAutoFix(issue.id)}
-                          className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-[var(--d-action-text)] transition-colors hover:bg-[var(--d-ready)] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {result?.success
                             ? t("doctor.fixed")
@@ -165,7 +165,7 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
                               : t("doctor.autoFix")}
                         </button>
                       ) : (
-                        <span className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                        <span className="rounded-lg border border-[var(--d-line)] px-3 py-1.5 text-xs text-[var(--d-muted)]">
                           {t("doctor.manualFixOnly")}
                         </span>
                       )}
@@ -176,8 +176,8 @@ export function Doctor({ onIssuesChange }: DoctorProps) {
                     <div
                       className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
                         result.success
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                          : "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200"
+                          ? "border-[var(--d-ready)] bg-[color-mix(in_srgb,var(--d-ready)_10%,transparent)] text-[var(--d-ready)]"
+                          : "border-rose-500/30 bg-rose-500/10 text-rose-800"
                       }`}
                     >
                       {result.message}

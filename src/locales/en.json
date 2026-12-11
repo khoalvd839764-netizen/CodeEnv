@@ -99,7 +99,15 @@
       "tool": "Tool",
       "ide": "IDE",
       "other": "Other"
-    }
+    },
+    "readoutLabel": "tools ready on this machine",
+    "allReady": "Everything on this list is installed.",
+    "missingList": "Missing: {{names}}",
+    "colTool": "Tool",
+    "colVersion": "Version",
+    "colSize": "Download",
+    "colStatus": "Status",
+    "selectHint": "Select tools to see the download size."
   },
   "languages": {
     "title": "Language Setup",
@@ -256,5 +264,14 @@
     "empty": "Waiting for installation logs...",
     "showLog": "Show Terminal",
     "hideLog": "Hide Terminal"
+  },
+  "estimate": {
+    "total": "Estimated download: {{size}}",
+    "time": "About {{time}} to download",
+    "lessThanMinute": "less than a minute",
+    "minutes": "{{count}} min",
+    "barLabel": "Download size by tool, total {{size}}",
+    "overall": "Overall progress",
+    "disclaimer": "Sizes are approximate and the time assumes {{speed}} MB/s. Actual downloads depend on your platform and package versions."
   }
 }

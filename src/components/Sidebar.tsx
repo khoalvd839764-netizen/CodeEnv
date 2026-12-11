@@ -23,7 +23,7 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "nav.dashboard",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-500 dark:text-indigo-400" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[var(--d-action)]" : "text-[var(--d-muted)]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -42,7 +42,7 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "nav.languages",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-500 dark:text-indigo-400" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[var(--d-action)]" : "text-[var(--d-muted)]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -61,7 +61,7 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "nav.profiles",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-500 dark:text-indigo-400" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[var(--d-action)]" : "text-[var(--d-muted)]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -80,7 +80,7 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "nav.doctor",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-500 dark:text-indigo-400" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[var(--d-action)]" : "text-[var(--d-muted)]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -99,7 +99,7 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "nav.settings",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-500 dark:text-indigo-400" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[var(--d-action)]" : "text-[var(--d-muted)]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -130,16 +130,16 @@ export function Sidebar({
   const { t } = useI18n();
 
   return (
-    <aside className="flex w-16 shrink-0 flex-col border-r border-slate-200 bg-white transition-colors md:w-60 dark:border-slate-800 dark:bg-slate-900/90">
-      <div className="flex h-16 items-center gap-3 border-b border-slate-200 px-4 dark:border-slate-800">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-sm">
+    <aside className="dash flex w-16 shrink-0 flex-col border-r border-[var(--d-line)] bg-[var(--d-panel)] transition-colors md:w-60">
+      <div className="flex h-16 items-center gap-3 border-b border-[var(--d-line)] px-4">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--d-action)] text-sm font-bold text-[var(--d-action-text)] shadow-sm">
           CE
         </div>
         <div className="hidden min-w-0 md:block">
-          <div className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <div className="truncate text-sm font-bold  text-[var(--d-text)]">
             {t("app.name")}
           </div>
-          <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="truncate text-[11px] text-[var(--d-muted)]">
             {t("app.tagline")}
           </div>
         </div>
@@ -156,8 +156,8 @@ export function Sidebar({
               title={t(item.labelKey)}
               className={`flex w-full items-center justify-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors md:justify-start md:px-3 ${
                 isActive
-                  ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                  ? "bg-[color-mix(in_srgb,var(--d-action)_12%,transparent)] text-[var(--d-action)]"
+                  : "text-[var(--d-muted)] hover:bg-[var(--d-sunken)] hover:text-[var(--d-text)]"
               }`}
             >
               {item.icon(isActive)}
@@ -165,12 +165,12 @@ export function Sidebar({
                 {t(item.labelKey)}
               </span>
               {item.id === "languages" && updateCount > 0 && (
-                <span className="hidden rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-700 md:inline dark:text-indigo-300">
+                <span className="hidden rounded-full bg-[color-mix(in_srgb,var(--d-action)_18%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--d-action)] md:inline">
                   {updateCount}
                 </span>
               )}
               {item.id === "doctor" && issueCount > 0 && (
-                <span className="hidden rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-700 md:inline dark:text-amber-300">
+                <span className="hidden rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-700 md:inline">
                   {issueCount}
                 </span>
               )}
@@ -179,7 +179,7 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="space-y-2 border-t border-slate-200 p-3 text-center text-xs text-slate-400 md:text-left dark:border-slate-800 dark:text-slate-500">
+      <div className="space-y-2 border-t border-[var(--d-line)] p-3 text-center text-xs text-[var(--d-muted)] md:text-left">
         <div
           className="flex items-center justify-center gap-2 md:justify-start"
           title={
@@ -202,10 +202,10 @@ export function Sidebar({
           <span
             className={`hidden truncate text-[11px] font-medium md:inline ${
               networkStatus === null
-                ? "text-slate-500 dark:text-slate-400"
+                ? "text-[var(--d-muted)]"
                 : networkStatus.online
-                  ? "text-emerald-700 dark:text-emerald-400"
-                  : "text-amber-700 dark:text-amber-400"
+                  ? "text-emerald-700"
+                  : "text-amber-700"
             }`}
           >
             {networkStatus === null

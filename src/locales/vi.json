@@ -99,7 +99,15 @@
       "tool": "Công cụ",
       "ide": "IDE",
       "other": "Khác"
-    }
+    },
+    "readoutLabel": "công cụ đã sẵn sàng trên máy này",
+    "allReady": "Mọi công cụ trong danh sách đã được cài.",
+    "missingList": "Còn thiếu: {{names}}",
+    "colTool": "Công cụ",
+    "colVersion": "Phiên bản",
+    "colSize": "Dung lượng tải",
+    "colStatus": "Trạng thái",
+    "selectHint": "Chọn công cụ để xem dung lượng tải."
   },
   "languages": {
     "title": "Setup Ngôn ngữ Lập trình",
@@ -256,5 +264,14 @@
     "empty": "Đang chờ log từ tiến trình cài đặt...",
     "showLog": "Hiện Terminal",
     "hideLog": "Ẩn Terminal"
+  },
+  "estimate": {
+    "total": "Dung lượng tải dự kiến: {{size}}",
+    "time": "Mất khoảng {{time}} để tải",
+    "lessThanMinute": "dưới 1 phút",
+    "minutes": "{{count}} phút",
+    "barLabel": "Dung lượng tải theo công cụ, tổng {{size}}",
+    "overall": "Tiến độ tổng",
+    "disclaimer": "Dung lượng chỉ là ước tính và thời gian tính theo tốc độ {{speed}} MB/s. Số liệu thực tế phụ thuộc hệ điều hành và phiên bản gói."
   }
 }

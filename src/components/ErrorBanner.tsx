@@ -12,13 +12,13 @@ export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
   const [showDetails, setShowDetails] = useState(false);
 
   return (
-    <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-rose-900 dark:text-rose-200">
+    <div className="dash rounded-lg border border-[#e5484d] bg-[color-mix(in_srgb,#e5484d_10%,transparent)] p-4 text-[var(--d-text)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="text-sm font-semibold">
             {t(`errors.${error.kind}.title`)}
           </div>
-          <p className="text-xs text-rose-800 dark:text-rose-300">
+          <p className="text-xs text-[var(--d-text)]">
             {t(`errors.${error.kind}.description`)}
           </p>
         </div>
@@ -28,7 +28,7 @@ export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
             <button
               type="button"
               onClick={() => setShowDetails((prev) => !prev)}
-              className="rounded-md border border-rose-500/30 bg-white/70 px-2.5 py-1 text-xs font-medium text-rose-800 transition-colors hover:bg-white dark:bg-slate-900/60 dark:text-rose-200"
+              className="rounded-md border border-[#e5484d] bg-[var(--d-panel)] px-2.5 py-1 text-xs font-medium text-[var(--d-text)] transition-colors hover:bg-[var(--d-panel)]"
             >
               {showDetails ? t("common.hideDetails") : t("common.showDetails")}
             </button>
@@ -37,7 +37,7 @@ export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
             <button
               type="button"
               onClick={() => void onRetry()}
-              className="rounded-md bg-rose-600 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-rose-500"
+              className="rounded-md bg-[#e5484d] px-3 py-1 text-xs font-semibold text-[#ffffff] transition-colors hover:opacity-90"
             >
               {t("common.retry")}
             </button>
@@ -46,7 +46,7 @@ export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
       </div>
 
       {showDetails && error.message && (
-        <pre className="mt-3 overflow-x-auto rounded-lg border border-rose-500/20 bg-white/80 p-2.5 font-mono text-[11px] text-rose-900 dark:bg-slate-950/60 dark:text-rose-200">
+        <pre className="mt-3 overflow-x-auto rounded-lg border border-[#e5484d] bg-[var(--d-panel)] p-2.5 font-mono text-[11px] text-[var(--d-text)]">
           {error.message}
         </pre>
       )}

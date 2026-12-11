@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BackendOfflineNotice } from "../components/BackendOfflineNotice";
-import { EnvCard, type CppCompilerOption } from "../components/EnvCard";
+import { DownloadEstimate } from "../components/DownloadEstimate";
+import { EnvRow, ROW_GRID, type CppCompilerOption } from "../components/EnvRow";
 import { ErrorBanner } from "../components/ErrorBanner";
+import { estimateItems } from "../data/downloadSizes";
 import { useInstall } from "../context/InstallContext";
 import { useI18n } from "../i18n/I18nContext";
 import type { ClassifiedError } from "../services/ipc";
@@ -68,6 +70,24 @@ export function Dashboard({
     }
   };
 
+  // Bỏ chọn các mục đã cài xong để thanh ước tính dung lượng không còn hiện chúng.
+  useEffect(() => {
+    if (isInstalling) return;
+    setSelectedIds((prev) => {
+      const next = prev.filter((id) => progressMap[id]?.stage !== "completed");
+      return next.length === prev.length ? prev : next;
+    });
+  }, [isInstalling, progressMap]);
+
+  const estimate = useMemo(
+    () =>
+      estimateItems(
+        selectedIds,
+        (id) => recipes.find((r) => r.id === id)?.name ?? id
+      ),
+    [selectedIds, recipes]
+  );
+
   const handleInstallSelected = async () => {
     if (selectedIds.length === 0 || isInstalling) return;
     await startInstall(selectedIds, () => {
@@ -75,32 +95,29 @@ export function Dashboard({
     });
   };
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {t("dashboard.title")}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {t("dashboard.subtitle")}
-          </p>
-        </div>
+  const readyCount = toolRecipes.filter((r) => r.installed).length;
+  const missing = toolRecipes.filter((r) => !r.installed);
+  const sysFacts: [string, string][] = [
+    [t("dashboard.os"), systemInfo?.os ?? t("common.unknown")],
+    [t("dashboard.distro"), systemInfo?.distro ?? t("common.none")],
+    [t("dashboard.arch"), systemInfo?.arch ?? t("common.unknown")],
+  ];
+  const btn =
+    "rounded border border-[var(--d-line)] bg-[var(--d-panel)] px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-[var(--d-sunken)] disabled:opacity-50";
 
+  return (
+    <div className="dash space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[22px] font-semibold leading-tight">{t("dashboard.title")}</h1>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setTerminalOpen(!terminalOpen)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
+          <button type="button" onClick={() => setTerminalOpen(!terminalOpen)} className={btn}>
             {terminalOpen ? t("terminal.hideLog") : t("terminal.showLog")}
           </button>
-
           <button
             type="button"
             disabled={loading || isInstalling}
             onClick={() => void onRescan()}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className={btn}
           >
             {loading ? t("dashboard.scanning") : t("dashboard.rescan")}
           </button>
@@ -113,64 +130,77 @@ export function Dashboard({
         <ErrorBanner error={error} onRetry={onRescan} />
       ) : (
         <>
-          <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-900/60">
-            <span className="font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              {t("dashboard.systemInfo")}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-500 dark:text-slate-400">{t("dashboard.os")}:</span>
-              <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                {loading && !systemInfo ? t("common.loading") : systemInfo?.os ?? t("common.unknown")}
-              </span>
+          <section className="grid gap-6 rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] p-5 md:grid-cols-[1fr_auto]">
+            <div>
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[44px] font-medium leading-none">
+                  {loading && toolRecipes.length === 0 ? "-" : `${readyCount}/${toolRecipes.length}`}
+                </span>
+                <span className="text-[15px] text-[var(--d-muted)]">
+                  {t("dashboard.readoutLabel")}
+                </span>
+              </div>
+              <div
+                className="mt-4 flex h-2 w-full max-w-md gap-1"
+                role="img"
+                aria-label={`${readyCount}/${toolRecipes.length}`}
+              >
+                {toolRecipes.map((r) => (
+                  <div
+                    key={r.id}
+                    title={r.name}
+                    className="h-full flex-1 rounded-sm"
+                    style={{
+                      backgroundColor: r.installed ? "var(--d-ready)" : "var(--d-missing)",
+                    }}
+                  />
+                ))}
+              </div>
+              <p className="mt-3 text-[13px] text-[var(--d-muted)]">
+                {toolRecipes.length === 0
+                  ? ""
+                  : missing.length === 0
+                    ? t("dashboard.allReady")
+                    : t("dashboard.missingList", {
+                        names: missing.map((r) => r.name).join(", "),
+                      })}
+              </p>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-500 dark:text-slate-400">{t("dashboard.distro")}:</span>
-              <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                {loading && !systemInfo ? t("common.loading") : systemInfo?.distro ?? t("common.none")}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-500 dark:text-slate-400">{t("dashboard.arch")}:</span>
-              <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                {loading && !systemInfo ? t("common.loading") : systemInfo?.arch ?? t("common.unknown")}
-              </span>
-            </div>
+
+            <dl className="grid grid-cols-[auto_auto] content-start gap-x-4 gap-y-1.5 text-[13px] md:border-l md:border-[var(--d-line)] md:pl-6">
+              {sysFacts.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-[var(--d-muted)]">{k}</dt>
+                  <dd className="font-mono">{loading && !systemInfo ? t("common.loading") : v}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           {updatableRecipes.length > 0 && (
-            <section className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <section className="rounded-lg border border-[var(--d-action)]/40 bg-[color-mix(in_srgb,var(--d-action)_8%,transparent)] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-indigo-900 dark:text-indigo-200">
-                    {t("dashboard.updatesBannerTitle", {
-                      count: updatableRecipes.length,
-                    })}
+                  <h2 className="text-[14px] font-semibold">
+                    {t("dashboard.updatesBannerTitle", { count: updatableRecipes.length })}
                   </h2>
-                  <p className="mt-0.5 text-xs text-indigo-700 dark:text-indigo-300">
+                  <p className="text-[13px] text-[var(--d-muted)]">
                     {t("dashboard.updatesBannerDesc")}
                   </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={onOpenLanguages}
-                  className="rounded-lg border border-indigo-500/30 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-slate-800"
-                >
+                <button type="button" onClick={onOpenLanguages} className={btn}>
                   {t("dashboard.openLanguages")}
                 </button>
               </div>
-
-              <div className="mt-3 flex flex-wrap gap-2">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {updatableRecipes.map((item) => (
-                  <div
+                  <li
                     key={item.id}
-                    className="flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-white px-3 py-1.5 text-xs dark:bg-slate-900/80"
+                    className="flex items-center gap-2 rounded border border-[var(--d-line)] bg-[var(--d-panel)] px-3 py-1.5 text-[13px]"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">
-                      {item.name}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                      {item.installed_version} → {item.latest_version}
+                    <span className="font-semibold">{item.name}</span>
+                    <span className="font-mono text-xs text-[var(--d-muted)]">
+                      {item.installed_version} to {item.latest_version}
                     </span>
                     {item.has_upgrade_command && (
                       <button
@@ -181,65 +211,53 @@ export function Dashboard({
                             void onRescan();
                           })
                         }
-                        className="rounded bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                        className="rounded bg-[var(--d-action)] px-2 py-0.5 text-xs font-semibold text-[var(--d-action-text)] disabled:opacity-50"
                       >
                         {t("dashboard.updateNow")}
                       </button>
                     )}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                  {t("dashboard.environmentsTitle")}
-                </h2>
-                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  {t("dashboard.environmentsCount", { count: toolRecipes.length })}
+          <section>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold">
+                {t("dashboard.environmentsTitle")}{" "}
+                <span className="font-normal text-[var(--d-muted)]">
+                  ({toolRecipes.length})
                 </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {toolRecipes.length > 0 && (
-                  <button
-                    type="button"
-                    disabled={isInstalling}
-                    onClick={handleToggleAll}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                  >
-                    {allSelected ? t("common.deselectAll") : t("common.selectAll")}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  disabled={selectedIds.length === 0 || isInstalling}
-                  onClick={() => void handleInstallSelected()}
-                  className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isInstalling
-                    ? t("common.installing")
-                    : t("dashboard.installSelected", { count: selectedIds.length })}
+              </h2>
+              {toolRecipes.length > 0 && (
+                <button type="button" disabled={isInstalling} onClick={handleToggleAll} className={btn}>
+                  {allSelected ? t("common.deselectAll") : t("common.selectAll")}
                 </button>
-              </div>
+              )}
             </div>
 
             {loading && toolRecipes.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+              <div className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] p-8 text-center text-sm text-[var(--d-muted)]">
                 {t("common.loading")}
               </div>
             ) : toolRecipes.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <div className="rounded-lg border border-dashed border-[var(--d-line)] p-8 text-center text-sm text-[var(--d-muted)]">
                 {t("dashboard.noRecipes")}
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="overflow-hidden rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)]">
+                <div
+                  className={`${ROW_GRID} border-b border-[var(--d-line)] bg-[var(--d-sunken)] px-4 py-2 text-xs text-[var(--d-muted)]`}
+                >
+                  <span />
+                  <span>{t("dashboard.colTool")}</span>
+                  <span className="hidden sm:block">{t("dashboard.colVersion")}</span>
+                  <span className="hidden sm:block">{t("dashboard.colSize")}</span>
+                  <span className="text-right sm:text-left">{t("dashboard.colStatus")}</span>
+                </div>
                 {toolRecipes.map((recipe) => (
-                  <EnvCard
+                  <EnvRow
                     key={recipe.id}
                     recipe={recipe}
                     selected={selectedIds.includes(recipe.id)}
@@ -254,6 +272,28 @@ export function Dashboard({
               </div>
             )}
           </section>
+
+          <div className="sticky bottom-0 -mx-1 flex flex-wrap items-end gap-3 bg-slate-50 px-1 pb-1 pt-3 dark:bg-slate-950">
+            <div className="min-w-0 flex-1">
+              {estimate.length > 0 ? (
+                <DownloadEstimate items={estimate} />
+              ) : (
+                <p className="px-1 pb-2 text-[13px] text-[var(--d-muted)]">
+                  {t("dashboard.selectHint")}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={selectedIds.length === 0 || isInstalling}
+              onClick={() => void handleInstallSelected()}
+              className="rounded bg-[var(--d-action)] px-5 py-2.5 text-sm font-semibold text-[var(--d-action-text)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {isInstalling
+                ? t("common.installing")
+                : t("dashboard.installSelected", { count: selectedIds.length })}
+            </button>
+          </div>
         </>
       )}
     </div>

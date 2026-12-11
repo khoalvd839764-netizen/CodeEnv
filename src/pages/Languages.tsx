@@ -148,13 +148,13 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
   };
 
   return (
-    <div className="space-y-5">
+    <div className="dash space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-[22px] font-semibold leading-tight  text-[var(--d-text)]">
             {t("languages.title")}
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-[var(--d-muted)]">
             {t("languages.subtitle")}
           </p>
         </div>
@@ -163,7 +163,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
           type="button"
           disabled={loading || isInstalling}
           onClick={() => void onRescan()}
-          className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] px-3.5 py-1.5 text-xs font-medium text-[var(--d-text)] transition-colors hover:bg-[var(--d-sunken)] disabled:opacity-50"
         >
           {loading ? t("dashboard.scanning") : t("dashboard.rescan")}
         </button>
@@ -174,12 +174,12 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
       ) : error ? (
         <ErrorBanner error={error} onRetry={onRescan} />
       ) : loading && languageRecipes.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+        <div className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] p-8 text-center text-sm text-[var(--d-muted)]">
           {t("common.loading")}
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--d-line)] pb-3">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex flex-wrap gap-1">
                 {(["all", "installed", "missing", "updates"] as StatusFilter[]).map(
@@ -200,8 +200,8 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                         onClick={() => setStatusFilter(status)}
                         className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
-                            ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                            : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                            ? "bg-[var(--d-action)] text-[var(--d-action-text)]"
+                            : "text-[var(--d-muted)] hover:bg-[var(--d-sunken)]"
                         }`}
                       >
                         {t(labelKey)}
@@ -217,7 +217,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
               <select
                 value={activeGroup}
                 onChange={(e) => setActiveGroup(e.target.value as FilterGroup)}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] px-2.5 py-1 text-xs font-medium text-[var(--d-text)] focus:border-[var(--d-action)] focus:outline-none"
               >
                 <option value="all">{t("languages.allGroups")}</option>
                 <option value="core">{t("languages.groups.core")}</option>
@@ -233,17 +233,17 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("languages.searchPlaceholder")}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none sm:w-64 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500"
+              className="w-full rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] px-3 py-1.5 text-xs text-[var(--d-text)] placeholder-slate-400 focus:border-[var(--d-action)] focus:outline-none sm:w-64"
             />
           </div>
 
           {filteredRecipes.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+            <div className="rounded-lg border border-dashed border-[var(--d-line)] p-8 text-center text-sm text-[var(--d-muted)]">
               {t("languages.noMatch")}
             </div>
           ) : (
             <div className="grid gap-5 lg:grid-cols-12">
-              <div className="max-h-[34rem] divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 bg-white lg:col-span-5 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/60">
+              <div className="max-h-[34rem] divide-y divide-[var(--d-line)] overflow-y-auto rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] lg:col-span-5">
                 {filteredRecipes.map((recipe) => {
                   const isCurrent = activeRecipe?.id === recipe.id;
                   const progress = progressMap[recipe.id];
@@ -257,7 +257,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                       "verifying",
                     ].includes(progress.stage);
 
-                  let dotClass = "bg-amber-500";
+                  let dotClass = "bg-[var(--d-missing)]";
                   let statusLabel = t("status.missing");
                   if (isRunning) {
                     dotClass = "bg-indigo-500 animate-pulse";
@@ -268,7 +268,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                       version: recipe.latest_version,
                     });
                   } else if (recipe.installed) {
-                    dotClass = "bg-emerald-500";
+                    dotClass = "bg-[var(--d-ready)]";
                     statusLabel = t("status.ready");
                   }
 
@@ -279,20 +279,20 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                       onClick={() => setActiveId(recipe.id)}
                       className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
                         isCurrent
-                          ? "bg-indigo-50/70 dark:bg-indigo-950/30"
-                          : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                          ? "bg-[color-mix(in_srgb,var(--d-action)_10%,transparent)]"
+                          : "hover:bg-[var(--d-sunken)]"
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <div className="truncate text-sm font-semibold text-[var(--d-text)]">
                           {recipe.name}
                         </div>
-                        <div className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                        <div className="mt-0.5 truncate text-xs text-[var(--d-muted)]">
                           {recipe.installed_version ?? t(`languages.groups.${getGroupForRecipe(recipe.id)}`)}
                         </div>
                       </div>
 
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--d-muted)]">
                         <span className={`h-2 w-2 rounded-full ${dotClass}`} />
                         <span>{statusLabel}</span>
                       </span>
@@ -301,19 +301,19 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                 })}
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900/60">
+              <div className="rounded-lg border border-[var(--d-line)] bg-[var(--d-panel)] p-5 lg:col-span-7">
                 {!activeRecipe ? (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <div className="py-12 text-center text-sm text-[var(--d-muted)]">
                     {t("languages.selectLanguagePrompt")}
                   </div>
                 ) : (
                   <div className="space-y-5">
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--d-line)] pb-4">
                       <div className="space-y-1">
-                        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                        <h2 className="text-lg font-semibold text-[var(--d-text)]">
                           {activeRecipe.name}
                         </h2>
-                        <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="text-xs leading-relaxed text-[var(--d-muted)]">
                           {activeRecipe.description}
                         </p>
                       </div>
@@ -326,7 +326,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                               type="button"
                               disabled={isInstalling}
                               onClick={() => void handleUpgrade(activeRecipe.id)}
-                              className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+                              className="rounded-lg bg-[var(--d-action)] px-3.5 py-2 text-xs font-semibold text-[var(--d-action-text)] transition-colors hover:opacity-90 disabled:opacity-50"
                             >
                               {t("languages.upgradeButton", {
                                 version: activeRecipe.latest_version,
@@ -344,8 +344,8 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                           onClick={() => void handleInstallSingle(activeRecipe.id)}
                           className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                             activeRecipe.installed
-                              ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-                              : "bg-indigo-600 text-white hover:bg-indigo-500"
+                              ? "border border-[var(--d-line)] bg-[var(--d-panel)] text-[var(--d-text)] hover:bg-[var(--d-sunken)]"
+                              : "bg-[var(--d-action)] text-[var(--d-action-text)] hover:opacity-90"
                           }`}
                         >
                           {activeRecipe.installed
@@ -357,24 +357,24 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
 
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-[var(--d-muted)]">
                           {t("dashboard.versionLabel")}
                         </span>
-                        <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="font-mono font-semibold text-[var(--d-text)]">
                           {activeRecipe.installed_version ?? t("status.missing")}
                         </span>
                       </div>
 
                       {activeRecipe.latest_version && (
                         <div className="flex items-center gap-1.5">
-                          <span className="text-slate-500 dark:text-slate-400">
+                          <span className="text-[var(--d-muted)]">
                             {t("languages.latestVersionLabel")}
                           </span>
                           <span
                             className={`font-mono font-semibold ${
                               activeRecipe.update_available
-                                ? "text-indigo-600 dark:text-indigo-400"
-                                : "text-slate-900 dark:text-slate-100"
+                                ? "text-[var(--d-action)]"
+                                : "text-[var(--d-text)]"
                             }`}
                           >
                             {activeRecipe.latest_version}
@@ -386,10 +386,10 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                     {activeRecipe.optional_packages.length > 0 && (
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          <h3 className="text-xs font-semibold  text-[var(--d-muted)]">
                             {t("languages.suggestedPackages")}
                           </h3>
-                          <span className="text-xs text-slate-400 dark:text-slate-500">
+                          <span className="text-xs text-[var(--d-muted)]">
                             {t("languages.selectedPackagesCount", {
                               count:
                                 selectedOptional[activeRecipe.id]?.length ?? 0,
@@ -397,7 +397,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                           </span>
                         </div>
 
-                        <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                        <div className="divide-y divide-[var(--d-line)] rounded-lg border border-[var(--d-line)]">
                           {activeRecipe.optional_packages.map((pkg) => {
                             const checked = (
                               selectedOptional[activeRecipe.id] ?? []
@@ -405,7 +405,7 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                             return (
                               <label
                                 key={pkg.id}
-                                className="flex cursor-pointer items-start gap-3 px-3.5 py-2.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                                className="flex cursor-pointer items-start gap-3 px-3.5 py-2.5 transition-colors hover:bg-[var(--d-sunken)]"
                               >
                                 <input
                                   type="checkbox"
@@ -414,13 +414,13 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                                   onChange={() =>
                                     toggleOptionalPkg(activeRecipe.id, pkg.id)
                                   }
-                                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+                                  className="mt-0.5 h-4 w-4 rounded border-[var(--d-line)] text-[var(--d-action)] focus:ring-[var(--d-action)]"
                                 />
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                  <div className="text-xs font-semibold text-[var(--d-text)]">
                                     {pkg.name}
                                   </div>
-                                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                                  <div className="text-xs text-[var(--d-muted)]">
                                     {pkg.description}
                                   </div>
                                 </div>

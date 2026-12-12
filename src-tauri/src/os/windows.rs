@@ -1,6 +1,6 @@
 use std::path::Path;
-use std::process::Command;
 
+use crate::core::runner::new_hidden_command;
 use crate::models::SystemInfo;
 use crate::os::{probe_command_version, DockerHealthStatus, OsDriver, ToolPathCandidate};
 
@@ -16,7 +16,7 @@ impl WindowsDriver {
 
     /// Checks whether WSL2 is available and initialized on this Windows host.
     pub fn check_wsl2_available(&self) -> bool {
-        Command::new("wsl.exe")
+        new_hidden_command("wsl.exe")
             .arg("--status")
             .output()
             .map(|out| out.status.success())
@@ -26,7 +26,7 @@ impl WindowsDriver {
     /// Checks whether hardware virtualization is enabled in firmware.
     pub fn check_virtualization_enabled(&self) -> bool {
         let script = "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty VirtualizationFirmwareEnabled)";
-        let Ok(output) = Command::new("powershell.exe")
+        let Ok(output) = new_hidden_command("powershell.exe")
             .args(["-NoProfile", "-NonInteractive", "-Command", script])
             .output()
         else {
@@ -44,7 +44,7 @@ impl WindowsDriver {
     /// Reads the persistent User `PATH` from `HKCU\Environment`.
     fn read_user_path(&self) -> Result<String, String> {
         let script = "[Environment]::GetEnvironmentVariable('Path', 'User')";
-        let output = Command::new("powershell.exe")
+        let output = new_hidden_command("powershell.exe")
             .args(["-NoProfile", "-NonInteractive", "-Command", script])
             .output()
             .map_err(|err| format!("Failed to read HKCU\\Environment Path: {err}"))?;
@@ -60,7 +60,7 @@ impl WindowsDriver {
     /// Persists User `PATH` in `HKCU\Environment` and broadcasts `WM_SETTINGCHANGE`.
     fn write_user_path(&self, updated: &str) -> Result<(), String> {
         let script = "[Environment]::SetEnvironmentVariable('Path', $env:CODE_ENV_NEW_PATH, 'User')";
-        let output = Command::new("powershell.exe")
+        let output = new_hidden_command("powershell.exe")
             .args(["-NoProfile", "-NonInteractive", "-Command", script])
             .env("CODE_ENV_NEW_PATH", updated)
             .output()
@@ -77,7 +77,7 @@ impl WindowsDriver {
     /// Checks whether Docker Desktop Windows service (`com.docker.service`) is running.
     fn check_docker_service_running(&self) -> bool {
         let script = "(Get-Service -Name 'com.docker.service' -ErrorAction SilentlyContinue).Status -eq 'Running'";
-        let Ok(output) = Command::new("powershell.exe")
+        let Ok(output) = new_hidden_command("powershell.exe")
             .args(["-NoProfile", "-NonInteractive", "-Command", script])
             .output()
         else {
@@ -110,7 +110,7 @@ impl OsDriver for WindowsDriver {
     }
 
     fn find_all_command_paths(&self, cmd: &str) -> Vec<String> {
-        let Ok(output) = Command::new("where.exe").arg(cmd).output() else {
+        let Ok(output) = new_hidden_command("where.exe").arg(cmd).output() else {
             return Vec::new();
         };
         if !output.status.success() {
@@ -223,6 +223,29 @@ impl OsDriver for WindowsDriver {
             binaries: &["docker.exe"],
         });
 
+        let vscode_user_bin = std::env::var("LOCALAPPDATA")
+            .ok()
+            .map(|p| format!(r"{}\Programs\Microsoft VS Code\bin", p.trim().trim_end_matches(['\\', '/'])))
+            .filter(|dir| Path::new(dir).join("code.cmd").is_file());
+        let vscode_system_bin = std::env::var("ProgramFiles")
+            .ok()
+            .map(|p| format!(r"{}\Microsoft VS Code\bin", p.trim().trim_end_matches(['\\', '/'])))
+            .filter(|dir| Path::new(dir).join("code.cmd").is_file())
+            .or_else(|| {
+                let fallback = r"C:\Program Files\Microsoft VS Code\bin".to_string();
+                Path::new(&fallback).join("code.cmd").is_file().then_some(fallback)
+            });
+
+        if let Some(vscode_dir) = vscode_user_bin.or(vscode_system_bin) {
+            candidates.push(ToolPathCandidate {
+                issue_id: "path_vscode_bin",
+                tool_id: "vscode",
+                tool_label: "Visual Studio Code CLI (code)",
+                dir: vscode_dir,
+                binaries: &["code.cmd"],
+            });
+        }
+
         candidates
     }
 
@@ -231,6 +254,24 @@ impl OsDriver for WindowsDriver {
             .ok()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
+    }
+
+    fn refresh_path_env(&self) -> Option<String> {
+        let script = "[Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')";
+        let output = new_hidden_command("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-Command", script])
+            .output()
+            .ok()?;
+
+        if !output.status.success() {
+            return None;
+        }
+        let raw = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if raw.is_empty() {
+            None
+        } else {
+            Some(raw)
+        }
     }
 
     fn check_docker_health(&self) -> DockerHealthStatus {
@@ -274,9 +315,21 @@ if ($null -eq $proc) {
 exit $proc.ExitCode
 "#;
 
-        let output = Command::new("powershell.exe")
+        let resolved_cmd = if cmd.eq_ignore_ascii_case("winget") {
+            self.find_command_path("winget").unwrap_or_else(|| {
+                std::env::var("LOCALAPPDATA")
+                    .ok()
+                    .map(|p| format!(r"{}\Microsoft\WindowsApps\winget.exe", p.trim().trim_end_matches(['\\', '/'])))
+                    .filter(|p| Path::new(p).is_file())
+                    .unwrap_or_else(|| cmd.to_string())
+            })
+        } else {
+            cmd.to_string()
+        };
+
+        let output = new_hidden_command("powershell.exe")
             .args(["-NoProfile", "-NonInteractive", "-Command", script])
-            .env("CODE_ENV_CMD", cmd)
+            .env("CODE_ENV_CMD", &resolved_cmd)
             .env("CODE_ENV_ARGS_JSON", &args_json)
             .output()
             .map_err(|err| format!("Failed to request UAC elevation for '{cmd}': {err}"))?;

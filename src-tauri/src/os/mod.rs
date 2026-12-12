@@ -1,8 +1,7 @@
 pub mod linux;
 pub mod windows;
 
-use std::process::Command;
-
+use crate::core::runner::run_capture;
 use crate::models::SystemInfo;
 
 /// Candidate tool directory that should be present in `PATH` when its binaries exist.
@@ -70,6 +69,12 @@ pub trait OsDriver: Send + Sync {
         None
     }
 
+    /// Reads the latest system + user `PATH` from persistent OS storage (e.g. Windows Registry)
+    /// so tools installed during the current session are immediately discoverable.
+    fn refresh_path_env(&self) -> Option<String> {
+        None
+    }
+
     /// Executes `cmd` with elevated privileges (pkexec on Linux, UAC on Windows).
     fn run_elevated(&self, cmd: &str, args: &[&str]) -> Result<(), String>;
 }
@@ -92,17 +97,15 @@ pub fn get_driver() -> Box<dyn OsDriver> {
 
 /// Runs `<cmd> --version` and extracts a clean version string if the command succeeds.
 pub(crate) fn probe_command_version(cmd: &str) -> Option<String> {
-    let output = Command::new(cmd).arg("--version").output().ok()?;
-    if !output.status.success() {
+    let capture = run_capture(cmd, &["--version"], &[]).ok()?;
+    if !capture.success {
         return None;
     }
 
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    let raw = if !stdout.trim().is_empty() {
-        stdout
+    let raw = if !capture.stdout.is_empty() {
+        capture.stdout
     } else {
-        stderr
+        capture.stderr
     };
 
     let first_line = raw.lines().find(|line| !line.trim().is_empty())?.trim();

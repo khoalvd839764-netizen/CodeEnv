@@ -27,7 +27,8 @@
   },
   "post_install": {
     "add_to_path": [
-      "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\bin"
+      "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\bin",
+      "%ProgramFiles%\\Microsoft VS Code\\bin"
     ],
     "verify_command": "code --version"
   },

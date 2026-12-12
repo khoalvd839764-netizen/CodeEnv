@@ -1,4 +1,6 @@
 use std::io::{BufRead, BufReader};
+#[cfg(target_os = "windows")]
+use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
 
@@ -91,6 +93,93 @@ pub fn emit_progress(
     });
 }
 
+/// Creates a [`Command`] that suppresses creating a visible console window on Windows.
+pub fn new_hidden_command(bin: &str) -> Command {
+    #[cfg_attr(not(target_os = "windows"), allow(unused_mut))]
+    let mut command = Command::new(bin);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}
+
+fn is_windows_batch_file(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    lower.ends_with(".cmd") || lower.ends_with(".bat")
+}
+
+#[cfg(target_os = "windows")]
+fn find_windows_executable_in_path(bin: &str, envs: &[(&str, &str)]) -> Option<String> {
+    let path_var = envs
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("PATH"))
+        .map(|(_, v)| (*v).to_string())
+        .or_else(|| std::env::var("PATH").ok())?;
+
+    let has_ext = Path::new(bin).extension().is_some();
+    let exts: &[&str] = if has_ext {
+        &[""]
+    } else {
+        &[".exe", ".cmd", ".bat", ".com"]
+    };
+
+    if bin.contains(['\\', '/']) {
+        for ext in exts {
+            let candidate = format!("{bin}{ext}");
+            if Path::new(&candidate).is_file() {
+                return Some(candidate);
+            }
+        }
+        return None;
+    }
+
+    for dir in path_var.split(';').map(str::trim).filter(|d| !d.is_empty()) {
+        for ext in exts {
+            let candidate = Path::new(dir).join(format!("{bin}{ext}"));
+            if candidate.is_file() {
+                return Some(candidate.to_string_lossy().into_owned());
+            }
+        }
+    }
+    None
+}
+
+/// Builds a hidden [`Command`], wrapping Windows `.cmd`/`.bat` shims via `cmd.exe /C`
+/// so tools like `code`, `npm`, or `flutter` work without popping up terminal windows.
+fn build_command(bin: &str, args: &[&str], envs: &[(&str, &str)]) -> Command {
+    #[cfg(target_os = "windows")]
+    let mut command = {
+        let resolved = find_windows_executable_in_path(bin, envs)
+            .unwrap_or_else(|| bin.to_string());
+
+        if is_windows_batch_file(&resolved) {
+            let mut cmd = new_hidden_command("cmd.exe");
+            cmd.arg("/C").arg(&resolved).args(args);
+            cmd
+        } else {
+            let mut cmd = new_hidden_command(&resolved);
+            cmd.args(args);
+            cmd
+        }
+    };
+
+    #[cfg(not(target_os = "windows"))]
+    let mut command = {
+        let _ = is_windows_batch_file(bin);
+        let mut cmd = new_hidden_command(bin);
+        cmd.args(args);
+        cmd
+    };
+
+    for (key, val) in envs {
+        command.env(key, val);
+    }
+    command
+}
+
 /// Executes `bin` with `args` as an argument array (no shell interpolation) and streams stdout/stderr.
 pub fn run_streaming(
     bin: &str,
@@ -103,15 +192,10 @@ pub fn run_streaming(
         return Err("Command binary must not be empty".to_string());
     }
 
-    let mut command = Command::new(bin);
+    let mut command = build_command(bin, args, envs);
     command
-        .args(args)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-
-    for (key, val) in envs {
-        command.env(key, val);
-    }
 
     let mut child = command
         .spawn()
@@ -168,11 +252,7 @@ pub fn run_capture(
         return Err("Command binary must not be empty".to_string());
     }
 
-    let mut command = Command::new(bin);
-    command.args(args);
-    for (key, val) in envs {
-        command.env(key, val);
-    }
+    let mut command = build_command(bin, args, envs);
 
     let output = command
         .output()

@@ -175,7 +175,7 @@ async fn execute_single_recipe(
         92,
         format!("Verifying {name} installation..."),
     );
-    let refreshed_path = build_augmented_path(&loaded.recipe.post_install.add_to_path, &sys_info.os);
+    let refreshed_path = build_refreshed_path(&loaded.recipe.post_install.add_to_path, &sys_info.os, driver);
     verify_installation(
         &loaded.recipe.post_install.verify_command,
         &refreshed_path,
@@ -376,16 +376,29 @@ async fn run_install_step(
                         "--accept-source-agreements",
                         "--silent",
                     ];
-                    if win.requires_admin {
+                    let winget_result = if win.requires_admin {
                         log_message(
                             sink,
                             Some(id),
                             LogLevel::Info,
                             format!("Requesting UAC elevation to install {pkg} via winget..."),
                         );
-                        driver.run_elevated("winget", &args)?;
+                        driver.run_elevated("winget", &args)
                     } else {
-                        run_streaming("winget", &args, &[], Some(id), sink)?;
+                        run_streaming("winget", &args, &[("PATH", augmented_path)], Some(id), sink)
+                    };
+
+                    if let Err(err) = winget_result {
+                        if is_winget_already_installed_error(&err) {
+                            log_message(
+                                sink,
+                                Some(id),
+                                LogLevel::Info,
+                                format!("{pkg} is already installed via winget; continuing setup..."),
+                            );
+                        } else {
+                            return Err(err);
+                        }
                     }
                 }
             } else if let Some(url) = &win.url {
@@ -417,6 +430,11 @@ async fn run_install_step(
             }
 
             if let Some(post_cmd) = &loaded.extras.windows_post_setup_command {
+                let post_path = build_refreshed_path(
+                    &loaded.recipe.post_install.add_to_path,
+                    &sys_info.os,
+                    driver,
+                );
                 for segment in post_cmd.split("&&") {
                     let trimmed = segment.trim();
                     if trimmed.is_empty() {
@@ -427,7 +445,7 @@ async fn run_install_step(
                     run_streaming(
                         &bin,
                         &arg_refs,
-                        &[("PATH", augmented_path)],
+                        &[("PATH", &post_path)],
                         Some(id),
                         sink,
                     )?;
@@ -606,11 +624,19 @@ fn expand_os_path_entry(raw: &str, os: &str) -> Option<String> {
                 return None;
             }
             let mut expanded = raw.to_string();
-            if let Ok(profile) = std::env::var("USERPROFILE") {
-                expanded = expanded.replace("%USERPROFILE%", &profile);
+            for (token, var_name) in [
+                ("%USERPROFILE%", "USERPROFILE"),
+                ("%LOCALAPPDATA%", "LOCALAPPDATA"),
+                ("%APPDATA%", "APPDATA"),
+                ("%ProgramFiles%", "ProgramFiles"),
+                ("%ProgramFiles(x86)%", "ProgramFiles(x86)"),
+            ] {
+                if let Ok(val) = std::env::var(var_name) {
+                    expanded = expanded.replace(token, &val);
+                }
             }
-            if let Ok(local_app) = std::env::var("LOCALAPPDATA") {
-                expanded = expanded.replace("%LOCALAPPDATA%", &local_app);
+            if expanded.contains('*') {
+                return Some(resolve_windows_wildcard_dir(&expanded).unwrap_or(expanded));
             }
             Some(expanded)
         }
@@ -622,10 +648,53 @@ fn expand_os_path_entry(raw: &str, os: &str) -> Option<String> {
             if let Ok(home) = std::env::var("HOME") {
                 expanded = expanded.replace("$HOME", &home);
             }
+            if expanded.contains('*') {
+                return Some(resolve_windows_wildcard_dir(&expanded).unwrap_or(expanded));
+            }
             Some(expanded)
         }
         _ => None,
     }
+}
+
+fn resolve_windows_wildcard_dir(pattern: &str) -> Option<String> {
+    let parts: Vec<&str> = pattern.split(['\\', '/']).collect();
+    let wildcard_idx = parts.iter().position(|p| p.contains('*'))?;
+    if wildcard_idx == 0 {
+        return None;
+    }
+    let base_dir = parts[..wildcard_idx].join("\\");
+    let segment_pattern = parts[wildcard_idx];
+    let (prefix, suffix) = segment_pattern.split_once('*')?;
+
+    let mut matches: Vec<String> = std::fs::read_dir(&base_dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().is_dir())
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let lower = name.to_ascii_lowercase();
+            if lower.starts_with(&prefix.to_ascii_lowercase())
+                && lower.ends_with(&suffix.to_ascii_lowercase())
+            {
+                let mut full = vec![entry.path().to_string_lossy().into_owned()];
+                full.extend(parts[wildcard_idx + 1..].iter().map(|s| (*s).to_string()));
+                let joined = full.join("\\");
+                std::path::Path::new(&joined).is_dir().then_some(joined)
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    matches.sort();
+    matches.pop()
+}
+
+fn is_winget_already_installed_error(err: &str) -> bool {
+    // APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED (0x8A15002B = -1978335189)
+    // APPINSTALLER_CLI_ERROR_NO_APPLICABLE_UPDATE_FOUND (0x8A150014 = -1978335212)
+    err.contains("-1978335189") || err.contains("-1978335212")
 }
 
 pub(crate) fn build_augmented_path(extra_entries: &[String], os: &str) -> String {
@@ -635,10 +704,27 @@ pub(crate) fn build_augmented_path(extra_entries: &[String], os: &str) -> String
         .iter()
         .filter_map(|entry| expand_os_path_entry(entry, os))
         .collect();
+    if os == "windows" {
+        if let Ok(local_app) = std::env::var("LOCALAPPDATA") {
+            let winget_links = format!(r"{}\Microsoft\WinGet\Links", local_app.trim().trim_end_matches(['\\', '/']));
+            if !parts.iter().any(|p| p.eq_ignore_ascii_case(&winget_links)) {
+                parts.push(winget_links);
+            }
+        }
+    }
     if !current.is_empty() {
         parts.push(current);
     }
     parts.join(sep)
+}
+
+fn build_refreshed_path(extra_entries: &[String], os: &str, driver: &dyn OsDriver) -> String {
+    let sep = if os == "windows" { ";" } else { ":" };
+    let base = build_augmented_path(extra_entries, os);
+    match driver.refresh_path_env() {
+        Some(fresh) if !fresh.trim().is_empty() => format!("{base}{sep}{fresh}"),
+        _ => base,
+    }
 }
 
 /// Orders requested recipe IDs so prerequisites appear before dependents (preserving order otherwise).

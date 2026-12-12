@@ -58,6 +58,10 @@ pub struct Recipe {
     pub optional_packages: Vec<OptionalPackage>,
     #[serde(default)]
     pub upgrade_command: Option<String>,
+    #[serde(default)]
+    pub uninstall_command: Option<String>,
+    #[serde(default)]
+    pub available_versions: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -77,4 +81,8 @@ pub struct RecipeSummary {
     pub update_available: bool,
     #[serde(default)]
     pub has_upgrade_command: bool,
+    #[serde(default)]
+    pub has_uninstall_command: bool,
+    #[serde(default)]
+    pub available_versions: Vec<String>,
 }

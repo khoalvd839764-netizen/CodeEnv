@@ -53,6 +53,8 @@
     - Thêm dữ liệu giả lập `src/services/mock.ts` (dynamic import trong nhánh `import.meta.env.DEV`, tree-shaken khỏi bản build production) khi chạy `npm run dev` trên trình duyệt; hỗ trợ tắt mock qua `VITE_USE_MOCK=false`.
     - Thêm `src/components/BackendOfflineNotice.tsx` và `src/components/ErrorBanner.tsx` (phân loại lỗi backend không khả dụng / lỗi Rust kèm nút xem chi tiết / lỗi không rõ), tách rõ trạng thái loading, rỗng và lỗi ở `Dashboard`, `Languages`, `Profiles`, `Doctor`, và vô hiệu hóa nút kiểm tra cập nhật trên `Settings` khi chạy ngoài Tauri.
     - Bổ sung nhận biết bản cập nhật mới cho ngôn ngữ/công cụ (`check_recipe_updates` qua `https://endoflife.date/api/...`, `upgrade_recipe` trong `src-tauri/src/commands/updates.rs`), hiển thị thông báo có bản mới trên `Dashboard` & badge ở `Sidebar`, và thiết kế lại tab **Setup Ngôn ngữ** (`src/pages/Languages.tsx`) theo bố cục 2 cột Master-Detail dễ lọc và dễ dùng hơn.
+    - Bổ sung tab **Môi trường Dự án** (`src/pages/ProjectEnv.tsx`, `setup_project_env` trong `updates.rs`) cho phép chọn thư mục dự án, mục đích (**Web App**, **Machine Learning**, **Deep Learning**), ngôn ngữ/phiên bản và thư viện cô lập (`.venv` / `package.json`).
+    - Bổ sung chức năng **Gỡ cài đặt** (`uninstall_recipe`) và **Tải nhiều phiên bản ngôn ngữ** (`install_recipe_version` với allowlist `available_versions` cho Python, Node.js, Rust, Go, Java, .NET) ngay trong tab **Setup Ngôn ngữ**.
 - **Lưu ý môi trường máy hiện tại:**
   - `node` v22.22.1, `npm` 9.2.0, `rustc` 1.100.1, và `cargo` 1.100.1 (tại `~/.cargo/bin`) đã được cài đặt; `cargo check` trong `src-tauri/` đã chạy thành công.
 

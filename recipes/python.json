@@ -37,6 +37,8 @@
     "verify_command": "uv run python --version"
   },
   "upgrade_command": "uv python install 3.13 && uv self update || uv python upgrade",
+  "uninstall_command": "uv python uninstall 3.12 || rm -rf \"$HOME/.local/bin/uv\"",
+  "available_versions": ["3.13", "3.12", "3.11", "3.10"],
   "optional_packages": [
     {
       "id": "pip",

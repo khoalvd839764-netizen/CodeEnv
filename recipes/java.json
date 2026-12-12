@@ -54,5 +54,7 @@
       "%ProgramFiles%\\Eclipse Adoptium\\jdk-21*\\bin"
     ],
     "verify_command": "java -version"
-  }
+  },
+  "uninstall_command": "sudo apt-get remove -y temurin-21-jdk || sudo dnf remove -y java-21-openjdk-devel",
+  "available_versions": ["21", "17", "11"]
 }

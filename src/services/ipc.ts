@@ -171,6 +171,43 @@ export async function getIntegrityInfo(): Promise<IntegrityInfo> {
   );
 }
 
+export async function uninstallRecipe(id: string): Promise<void> {
+  return withIpc(
+    () => invoke<void>("uninstall_recipe", { id }),
+    (mock) => mock.mockUninstallRecipe(id)
+  );
+}
+
+export async function installRecipeVersion(
+  id: string,
+  version: string
+): Promise<void> {
+  return withIpc(
+    () => invoke<void>("install_recipe_version", { id, version }),
+    (mock) => mock.mockInstallRecipeVersion(id, version)
+  );
+}
+
+export async function setupProjectEnv(params: {
+  projectDir: string;
+  purpose: string;
+  language: string;
+  version: string;
+  packages: string[];
+}): Promise<void> {
+  return withIpc(
+    () =>
+      invoke<void>("setup_project_env", {
+        projectDir: params.projectDir,
+        purpose: params.purpose,
+        language: params.language,
+        version: params.version,
+        packages: params.packages,
+      }),
+    (mock) => mock.mockSetupProjectEnv(params)
+  );
+}
+
 export async function checkForUpdates(): Promise<Update | null> {
   return withIpc(
     () => check(),

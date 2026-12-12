@@ -7,6 +7,7 @@
   "nav": {
     "dashboard": "Tổng quan",
     "languages": "Setup Ngôn ngữ",
+    "projectEnv": "Môi trường Dự án",
     "profiles": "Gói lộ trình",
     "doctor": "Chẩn đoán",
     "settings": "Cài đặt"
@@ -120,6 +121,9 @@
     "statusUpdates": "Có bản mới",
     "latestVersionLabel": "Bản mới nhất:",
     "upgradeButton": "Cập nhật lên {{version}}",
+    "uninstallButton": "Gỡ cài đặt",
+    "multiVersionLabel": "Tải thêm phiên bản khác",
+    "installVersionButton": "Tải bản {{version}}",
     "selectLanguagePrompt": "Chọn một ngôn ngữ ở danh sách bên trái để xem chi tiết và thư viện đi kèm.",
     "groups": {
       "core": "Phổ biến & Nền tảng (Đợt 1)",
@@ -132,6 +136,22 @@
     "installPackagesOnly": "Cài thêm gói đã chọn",
     "installSelected": "Cài đặt đã chọn ({{count}})",
     "noMatch": "Không tìm thấy ngôn ngữ phù hợp."
+  },
+  "projectEnv": {
+    "title": "Khởi tạo Môi trường Dự án",
+    "subtitle": "Tạo môi trường cô lập (venv / package.json) theo mục đích Web App, Machine Learning hoặc Deep Learning.",
+    "folderLabel": "Thư mục dự án",
+    "folderPlaceholder": "~/Projects/my-app",
+    "purposeLabel": "Mục đích dự án",
+    "purposes": {
+      "web": "Web App / API",
+      "ml": "Machine Learning (ML)",
+      "dl": "Deep Learning (AI)"
+    },
+    "languageLabel": "Ngôn ngữ & Phiên bản",
+    "packagesLabel": "Thư viện cài vào dự án ({{count}} đã chọn)",
+    "createButton": "Tạo Môi trường Dự án",
+    "creating": "Đang khởi tạo..."
   },
   "profiles": {
     "title": "Gói Lộ trình Lập trình",

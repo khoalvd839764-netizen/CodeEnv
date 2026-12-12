@@ -65,5 +65,7 @@
     ],
     "verify_command": "rustc --version"
   },
-  "upgrade_command": "rustup update"
+  "upgrade_command": "rustup update",
+  "uninstall_command": "rustup self uninstall -y",
+  "available_versions": ["stable", "beta", "nightly"]
 }

@@ -74,6 +74,8 @@ export interface RecipeSummary {
   latest_version: string | null;
   update_available: boolean;
   has_upgrade_command: boolean;
+  has_uninstall_command: boolean;
+  available_versions: string[];
 }
 
 export interface RecipeUpdateInfo {

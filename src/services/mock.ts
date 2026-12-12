@@ -20,7 +20,11 @@ const MOCK_INSTALLED_IDS = new Set<string>(["git", "python", "rust"]);
 
 type MockRecipeSeed = Omit<
   RecipeSummary,
-  "latest_version" | "update_available" | "has_upgrade_command"
+  | "latest_version"
+  | "update_available"
+  | "has_upgrade_command"
+  | "has_uninstall_command"
+  | "available_versions"
 >;
 
 const MOCK_RECIPES: MockRecipeSeed[] = [
@@ -397,6 +401,21 @@ export async function mockListRecipes(): Promise<RecipeSummary[]> {
     latest_version: null,
     update_available: false,
     has_upgrade_command: ["python", "nodejs", "rust", "flutter"].includes(recipe.id),
+    has_uninstall_command: ["python", "nodejs", "rust", "go", "java", "dotnet"].includes(recipe.id),
+    available_versions:
+      recipe.id === "python"
+        ? ["3.13", "3.12", "3.11", "3.10"]
+        : recipe.id === "nodejs"
+          ? ["22", "20", "18"]
+          : recipe.id === "rust"
+            ? ["stable", "beta", "nightly"]
+            : recipe.id === "go"
+              ? ["1.23.4", "1.22.10", "1.21.13"]
+              : recipe.id === "java"
+                ? ["21", "17", "11"]
+                : recipe.id === "dotnet"
+                  ? ["8.0", "9.0"]
+                  : [],
   }));
 }
 
@@ -463,6 +482,83 @@ export async function mockGetIntegrityInfo(): Promise<IntegrityInfo> {
     https_only_enforced: true,
     updater_configured: false,
   };
+}
+
+export async function mockUninstallRecipe(id: string): Promise<void> {
+  emitProgress({
+    recipe_id: id,
+    stage: "installing",
+    percent: 40,
+    message: `[Mock] Uninstalling ${id}...`,
+  });
+  emitLog({
+    recipe_id: id,
+    level: "info",
+    message: `[Mock] Uninstalling ${id}...`,
+    timestamp: new Date().toISOString(),
+  });
+  await delay(300);
+  MOCK_INSTALLED_IDS.delete(id);
+  emitProgress({
+    recipe_id: id,
+    stage: "completed",
+    percent: 100,
+    message: `[Mock] ${id} uninstalled`,
+  });
+}
+
+export async function mockInstallRecipeVersion(
+  id: string,
+  version: string
+): Promise<void> {
+  emitProgress({
+    recipe_id: id,
+    stage: "installing",
+    percent: 50,
+    message: `[Mock] Installing ${id} ${version}...`,
+  });
+  emitLog({
+    recipe_id: id,
+    level: "stdout",
+    message: `[Mock] Installing ${id} version ${version}...`,
+    timestamp: new Date().toISOString(),
+  });
+  await delay(320);
+  MOCK_INSTALLED_IDS.add(id);
+  emitProgress({
+    recipe_id: id,
+    stage: "completed",
+    percent: 100,
+    message: `[Mock] ${id} ${version} installed`,
+  });
+}
+
+export async function mockSetupProjectEnv(params: {
+  projectDir: string;
+  purpose: string;
+  language: string;
+  version: string;
+  packages: string[];
+}): Promise<void> {
+  emitProgress({
+    recipe_id: "project-env",
+    stage: "installing",
+    percent: 35,
+    message: `[Mock] Creating ${params.purpose} env in ${params.projectDir}...`,
+  });
+  emitLog({
+    recipe_id: "project-env",
+    level: "info",
+    message: `[Mock] Setting up ${params.language} ${params.version} (${params.packages.join(", ")}) in ${params.projectDir}`,
+    timestamp: new Date().toISOString(),
+  });
+  await delay(350);
+  emitProgress({
+    recipe_id: "project-env",
+    stage: "completed",
+    percent: 100,
+    message: "[Mock] Project environment ready",
+  });
 }
 
 export async function mockInstallEnvs(

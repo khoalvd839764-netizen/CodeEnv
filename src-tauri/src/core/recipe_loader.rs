@@ -157,6 +157,8 @@ pub fn list_recipe_summaries() -> Result<Vec<RecipeSummary>, String> {
             latest_version: None,
             update_available: false,
             has_upgrade_command: loaded.recipe.upgrade_command.is_some(),
+            has_uninstall_command: loaded.recipe.uninstall_command.is_some(),
+            available_versions: loaded.recipe.available_versions,
         })
         .collect())
 }

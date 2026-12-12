@@ -8,6 +8,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Doctor } from "./pages/Doctor";
 import { Languages } from "./pages/Languages";
 import { Profiles } from "./pages/Profiles";
+import { ProjectEnv } from "./pages/ProjectEnv";
 import { Settings } from "./pages/Settings";
 import {
   checkNetwork,
@@ -144,6 +145,8 @@ function AppShell() {
                 onRescan={loadSystemAndRecipes}
               />
             )}
+
+            {activeTab === "projectEnv" && <ProjectEnv />}
 
             {activeTab === "profiles" && (
               <Profiles

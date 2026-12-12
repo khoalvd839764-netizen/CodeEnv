@@ -62,5 +62,7 @@
       "$HOME/go/bin"
     ],
     "verify_command": "go version"
-  }
+  },
+  "uninstall_command": "sudo rm -rf /usr/local/go",
+  "available_versions": ["1.23.4", "1.22.10", "1.21.13"]
 }

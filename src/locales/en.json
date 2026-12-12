@@ -7,6 +7,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "languages": "Languages",
+    "projectEnv": "Project ENV",
     "profiles": "Profiles",
     "doctor": "Doctor",
     "settings": "Settings"
@@ -120,6 +121,9 @@
     "statusUpdates": "Updates",
     "latestVersionLabel": "Latest:",
     "upgradeButton": "Update to {{version}}",
+    "uninstallButton": "Uninstall",
+    "multiVersionLabel": "Download another version",
+    "installVersionButton": "Install {{version}}",
     "selectLanguagePrompt": "Select a language from the list on the left to inspect its details and suggested libraries.",
     "groups": {
       "core": "Popular & Core (Tier 1)",
@@ -132,6 +136,22 @@
     "installPackagesOnly": "Install Selected Packages",
     "installSelected": "Install Selected ({{count}})",
     "noMatch": "No matching languages found."
+  },
+  "projectEnv": {
+    "title": "Project Environment Setup",
+    "subtitle": "Create an isolated project environment (venv / package.json) tailored for Web App, Machine Learning, or Deep Learning.",
+    "folderLabel": "Project directory",
+    "folderPlaceholder": "~/Projects/my-app",
+    "purposeLabel": "Project purpose",
+    "purposes": {
+      "web": "Web App / API",
+      "ml": "Machine Learning (ML)",
+      "dl": "Deep Learning (AI)"
+    },
+    "languageLabel": "Language & Version",
+    "packagesLabel": "Libraries to install ({{count}} selected)",
+    "createButton": "Create Project Environment",
+    "creating": "Setting up..."
   },
   "profiles": {
     "title": "Learning & Dev Profiles",

@@ -44,13 +44,21 @@ function getGroupForRecipe(id: string): LanguageGroupKey {
 
 export function Languages({ recipes, loading, error, onRescan }: LanguagesProps) {
   const { t } = useI18n();
-  const { progressMap, isInstalling, startInstall, runUpgrade } = useInstall();
+  const {
+    progressMap,
+    isInstalling,
+    startInstall,
+    runUpgrade,
+    runUninstall,
+    runInstallVersion,
+  } = useInstall();
 
   const [search, setSearch] = useState("");
   const [activeGroup, setActiveGroup] = useState<FilterGroup>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [activeId, setActiveId] = useState<string>("python");
   const [selectedOptional, setSelectedOptional] = useState<Record<string, string[]>>({});
+  const [selectedVersion, setSelectedVersion] = useState<Record<string, string>>({});
 
   const languageRecipes = useMemo(() => {
     return recipes.filter(
@@ -145,6 +153,16 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
   const handleUpgrade = async (recipeId: string) => {
     if (isInstalling) return;
     await runUpgrade(recipeId, () => void onRescan());
+  };
+
+  const handleUninstall = async (recipeId: string) => {
+    if (isInstalling) return;
+    await runUninstall(recipeId, () => void onRescan());
+  };
+
+  const handleInstallVersion = async (recipeId: string, version: string) => {
+    if (isInstalling || !version) return;
+    await runInstallVersion(recipeId, version, () => void onRescan());
   };
 
   return (
@@ -352,6 +370,18 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                             ? t("languages.installPackagesOnly")
                             : t("languages.installLanguage")}
                         </button>
+
+                        {activeRecipe.installed &&
+                          activeRecipe.has_uninstall_command && (
+                            <button
+                              type="button"
+                              disabled={isInstalling}
+                              onClick={() => void handleUninstall(activeRecipe.id)}
+                              className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-300"
+                            >
+                              {t("languages.uninstallButton")}
+                            </button>
+                          )}
                       </div>
                     </div>
 
@@ -382,6 +412,53 @@ export function Languages({ recipes, loading, error, onRescan }: LanguagesProps)
                         </div>
                       )}
                     </div>
+
+                    {activeRecipe.available_versions.length > 0 && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--d-line)] bg-[var(--d-sunken)] px-3.5 py-2.5">
+                        <span className="text-xs font-medium text-[var(--d-text)]">
+                          {t("languages.multiVersionLabel")}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={
+                              selectedVersion[activeRecipe.id] ??
+                              activeRecipe.available_versions[0]
+                            }
+                            onChange={(e) =>
+                              setSelectedVersion((prev) => ({
+                                ...prev,
+                                [activeRecipe.id]: e.target.value,
+                              }))
+                            }
+                            className="rounded-md border border-[var(--d-line)] bg-[var(--d-panel)] px-2.5 py-1 font-mono text-xs text-[var(--d-text)] focus:border-[var(--d-action)] focus:outline-none"
+                          >
+                            {activeRecipe.available_versions.map((ver) => (
+                              <option key={ver} value={ver}>
+                                {ver}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={isInstalling}
+                            onClick={() =>
+                              void handleInstallVersion(
+                                activeRecipe.id,
+                                selectedVersion[activeRecipe.id] ??
+                                  activeRecipe.available_versions[0]
+                              )
+                            }
+                            className="rounded-md bg-[var(--d-action)] px-3 py-1 text-xs font-semibold text-[var(--d-action-text)] transition-colors hover:opacity-90 disabled:opacity-40"
+                          >
+                            {t("languages.installVersionButton", {
+                              version:
+                                selectedVersion[activeRecipe.id] ??
+                                activeRecipe.available_versions[0],
+                            })}
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {activeRecipe.optional_packages.length > 0 && (
                       <div className="space-y-2.5">

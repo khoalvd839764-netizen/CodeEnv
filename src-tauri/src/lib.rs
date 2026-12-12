@@ -17,6 +17,9 @@ pub fn run() {
             commands::updates::upgrade_recipe,
             commands::updates::check_network,
             commands::updates::get_integrity_info,
+            commands::updates::uninstall_recipe,
+            commands::updates::install_recipe_version,
+            commands::updates::setup_project_env,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Code ENV application");

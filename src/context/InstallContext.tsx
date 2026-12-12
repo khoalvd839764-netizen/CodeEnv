@@ -9,8 +9,11 @@ import {
 } from "react";
 import {
   installEnvs,
+  installRecipeVersion,
   onInstallLog,
   onInstallProgress,
+  setupProjectEnv,
+  uninstallRecipe,
   upgradeRecipe,
 } from "../services/ipc";
 import type { InstallProgress, LogEvent } from "../types";
@@ -28,6 +31,22 @@ interface InstallContextValue {
     optionalPackages?: Record<string, string[]>
   ) => Promise<void>;
   runUpgrade: (id: string, onComplete?: () => void) => Promise<void>;
+  runUninstall: (id: string, onComplete?: () => void) => Promise<void>;
+  runInstallVersion: (
+    id: string,
+    version: string,
+    onComplete?: () => void
+  ) => Promise<void>;
+  runProjectSetup: (
+    params: {
+      projectDir: string;
+      purpose: string;
+      language: string;
+      version: string;
+      packages: string[];
+    },
+    onComplete?: () => void
+  ) => Promise<void>;
   retryFailed: (onComplete?: () => void) => Promise<void>;
   clearLogs: () => void;
 }
@@ -183,6 +202,85 @@ export function InstallProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const runUninstall = useCallback(async (id: string, onComplete?: () => void) => {
+    setTerminalOpen(true);
+    setIsInstalling(true);
+    setProgressMap((prev) => ({
+      ...prev,
+      [id]: { recipe_id: id, stage: "installing", percent: 20, message: "" },
+    }));
+    try {
+      await uninstallRecipe(id);
+      onComplete?.();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      setLogs((prev) => [
+        ...prev,
+        { recipe_id: id, level: "error", message, timestamp: new Date().toISOString() },
+      ]);
+    } finally {
+      setIsInstalling(false);
+    }
+  }, []);
+
+  const runInstallVersion = useCallback(
+    async (id: string, version: string, onComplete?: () => void) => {
+      setTerminalOpen(true);
+      setIsInstalling(true);
+      setProgressMap((prev) => ({
+        ...prev,
+        [id]: { recipe_id: id, stage: "installing", percent: 20, message: "" },
+      }));
+      try {
+        await installRecipeVersion(id, version);
+        onComplete?.();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        setLogs((prev) => [
+          ...prev,
+          { recipe_id: id, level: "error", message, timestamp: new Date().toISOString() },
+        ]);
+      } finally {
+        setIsInstalling(false);
+      }
+    },
+    []
+  );
+
+  const runProjectSetup = useCallback(
+    async (
+      params: {
+        projectDir: string;
+        purpose: string;
+        language: string;
+        version: string;
+        packages: string[];
+      },
+      onComplete?: () => void
+    ) => {
+      setTerminalOpen(true);
+      setIsInstalling(true);
+      try {
+        await setupProjectEnv(params);
+        onComplete?.();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        setLogs((prev) => [
+          ...prev,
+          {
+            recipe_id: "project-env",
+            level: "error",
+            message,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+      } finally {
+        setIsInstalling(false);
+      }
+    },
+    []
+  );
+
   const retryFailed = useCallback(
     async (onComplete?: () => void) => {
       if (failedIds.length === 0 || isInstalling) return;
@@ -206,6 +304,9 @@ export function InstallProvider({ children }: { children: ReactNode }) {
         failedIds,
         startInstall,
         runUpgrade,
+        runUninstall,
+        runInstallVersion,
+        runProjectSetup,
         retryFailed,
         clearLogs,
       }}

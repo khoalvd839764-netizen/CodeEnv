@@ -260,6 +260,358 @@ pub async fn get_integrity_info() -> Result<IntegrityInfo, String> {
     })
 }
 
+/// Uninstalls a bundled recipe using its `uninstall_command` (or winget package fallback on Windows).
+#[tauri::command]
+pub async fn uninstall_recipe(app: AppHandle, id: String) -> Result<(), String> {
+    if !recipe_loader::is_valid_recipe_id(&id) {
+        return Err(format!("Invalid recipe id '{id}'"));
+    }
+
+    let loaded = recipe_loader::get_recipe(&id)?;
+    let driver = os::get_driver();
+    let sys_info = driver.get_system_info();
+    let sink = TauriEventSink::new(app.clone());
+    let augmented_path = build_augmented_path(&loaded.recipe.post_install.add_to_path, &sys_info.os);
+    let name = loaded.recipe.name.clone();
+
+    let cmd = if let Some(u) = &loaded.recipe.uninstall_command {
+        u.clone()
+    } else if sys_info.os == "windows" {
+        if let Some(pkg) = loaded
+            .recipe
+            .install
+            .windows
+            .as_ref()
+            .and_then(|w| w.package.as_ref())
+        {
+            format!("winget uninstall --id {pkg} --exact --silent")
+        } else {
+            return Err(format!("Recipe '{name}' has no uninstall command"));
+        }
+    } else {
+        return Err(format!("Recipe '{name}' has no uninstall command"));
+    };
+
+    emit_progress(
+        &sink,
+        &id,
+        InstallStage::Installing,
+        30,
+        format!("Uninstalling {name}..."),
+    );
+    log_message(
+        &sink,
+        Some(&id),
+        LogLevel::Info,
+        format!("Running uninstall for {name}..."),
+    );
+
+    let id_task = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        if sys_info.os == "windows" {
+            run_streaming(
+                "powershell.exe",
+                &["-NoProfile", "-NonInteractive", "-Command", &cmd],
+                &[("PATH", &augmented_path)],
+                Some(&id_task),
+                &sink,
+            )
+        } else {
+            run_streaming(
+                "bash",
+                &["-c", &cmd],
+                &[("PATH", &augmented_path)],
+                Some(&id_task),
+                &sink,
+            )
+        }
+    })
+    .await
+    .map_err(|err| format!("Uninstall task failed: {err}"))?;
+
+    let sink_after = TauriEventSink::new(app);
+    match res {
+        Ok(()) => {
+            emit_progress(
+                &sink_after,
+                &id,
+                InstallStage::Completed,
+                100,
+                format!("{name} uninstalled"),
+            );
+            Ok(())
+        }
+        Err(err) => {
+            emit_progress(&sink_after, &id, InstallStage::Failed, 0, err.clone());
+            Err(err)
+        }
+    }
+}
+
+/// Installs an additional/specific version from a recipe's `available_versions` allowlist.
+#[tauri::command]
+pub async fn install_recipe_version(
+    app: AppHandle,
+    id: String,
+    version: String,
+) -> Result<(), String> {
+    if !recipe_loader::is_valid_recipe_id(&id) {
+        return Err(format!("Invalid recipe id '{id}'"));
+    }
+
+    let loaded = recipe_loader::get_recipe(&id)?;
+    if !loaded.recipe.available_versions.contains(&version) {
+        return Err(format!(
+            "Version '{version}' is not in allowlist for '{}'",
+            loaded.recipe.name
+        ));
+    }
+
+    let driver = os::get_driver();
+    let sys_info = driver.get_system_info();
+    let sink = TauriEventSink::new(app.clone());
+    let augmented_path = build_augmented_path(&loaded.recipe.post_install.add_to_path, &sys_info.os);
+    let name = loaded.recipe.name.clone();
+
+    let cmd = match (id.as_str(), sys_info.os.as_str()) {
+        ("python", _) => format!("uv python install {version}"),
+        ("nodejs", _) => format!("fnm install {version}"),
+        ("rust", _) => format!("rustup toolchain install {version}"),
+        ("go", "windows") => format!("winget install --id GoLang.Go --version {version} --silent"),
+        ("go", _) => format!("go install golang.org/dl/go{version}@latest && \"$(go env GOPATH)/bin/go{version}\" download"),
+        ("java", "windows") => format!("winget install --id EclipseAdoptium.Temurin.{version}.JDK --exact --silent"),
+        ("java", _) => format!("sudo apt-get install -y openjdk-{version}-jdk || sudo dnf install -y java-{version}-openjdk-devel"),
+        ("dotnet", "windows") => {
+            let major = version.split('.').next().unwrap_or("8");
+            format!("winget install --id Microsoft.DotNet.SDK.{major} --exact --silent")
+        }
+        ("dotnet", _) => format!("curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel {version}"),
+        _ => return Err(format!("Multi-version install is not configured for '{id}'")),
+    };
+
+    emit_progress(
+        &sink,
+        &id,
+        InstallStage::Installing,
+        35,
+        format!("Installing {name} {version}..."),
+    );
+    log_message(
+        &sink,
+        Some(&id),
+        LogLevel::Info,
+        format!("Installing {name} version {version}..."),
+    );
+
+    let id_task = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        if sys_info.os == "windows" {
+            run_streaming(
+                "powershell.exe",
+                &["-NoProfile", "-NonInteractive", "-Command", &cmd],
+                &[("PATH", &augmented_path)],
+                Some(&id_task),
+                &sink,
+            )
+        } else {
+            run_streaming(
+                "bash",
+                &["-c", &cmd],
+                &[("PATH", &augmented_path)],
+                Some(&id_task),
+                &sink,
+            )
+        }
+    })
+    .await
+    .map_err(|err| format!("Version install task failed: {err}"))?;
+
+    let sink_after = TauriEventSink::new(app);
+    match res {
+        Ok(()) => {
+            emit_progress(
+                &sink_after,
+                &id,
+                InstallStage::Completed,
+                100,
+                format!("{name} {version} installed"),
+            );
+            Ok(())
+        }
+        Err(err) => {
+            emit_progress(&sink_after, &id, InstallStage::Failed, 0, err.clone());
+            Err(err)
+        }
+    }
+}
+
+fn is_safe_package_spec(pkg: &str) -> bool {
+    !pkg.is_empty()
+        && pkg.len() <= 96
+        && pkg.bytes().all(|b| {
+            b.is_ascii_alphanumeric()
+                || matches!(b, b'-' | b'_' | b'.' | b'/' | b'@' | b'[' | b']' | b'=' | b'<' | b'>')
+        })
+}
+
+fn is_safe_version_token(ver: &str) -> bool {
+    !ver.is_empty()
+        && ver.len() <= 32
+        && ver
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
+/// Creates an isolated project environment for a chosen purpose (Web App / ML / Deep Learning).
+#[tauri::command]
+pub async fn setup_project_env(
+    app: AppHandle,
+    project_dir: String,
+    purpose: String,
+    language: String,
+    version: String,
+    packages: Vec<String>,
+) -> Result<(), String> {
+    let trimmed_dir = project_dir.trim();
+    if trimmed_dir.is_empty() || trimmed_dir.contains("..") {
+        return Err("Invalid project directory path".to_string());
+    }
+    if !is_safe_version_token(&version) {
+        return Err(format!("Invalid version '{version}'"));
+    }
+    for pkg in &packages {
+        if !is_safe_package_spec(pkg) {
+            return Err(format!("Invalid package specifier '{pkg}'"));
+        }
+    }
+
+    let expanded_dir = if let Some(rest) = trimmed_dir.strip_prefix("~/") {
+        if let Some(home) = dirs::home_dir() {
+            home.join(rest)
+        } else {
+            std::path::PathBuf::from(trimmed_dir)
+        }
+    } else {
+        std::path::PathBuf::from(trimmed_dir)
+    };
+
+    std::fs::create_dir_all(&expanded_dir)
+        .map_err(|err| format!("Failed to create directory '{}': {err}", expanded_dir.display()))?;
+
+    let driver = os::get_driver();
+    let sys_info = driver.get_system_info();
+    let sink = TauriEventSink::new(app.clone());
+    let progress_id = "project-env";
+
+    emit_progress(
+        &sink,
+        progress_id,
+        InstallStage::Installing,
+        25,
+        format!("Setting up {purpose} ({language} {version})..."),
+    );
+    log_message(
+        &sink,
+        Some(progress_id),
+        LogLevel::Info,
+        format!(
+            "Creating isolated {purpose} environment in '{}' with {language} {version}...",
+            expanded_dir.display()
+        ),
+    );
+
+    let extra_paths = match language.as_str() {
+        "python" => vec!["%USERPROFILE%\\.local\\bin".to_string(), "$HOME/.local/bin".to_string()],
+        "nodejs" => vec!["%LOCALAPPDATA%\\fnm_multishells".to_string(), "$HOME/.local/share/fnm".to_string()],
+        "rust" => vec!["%USERPROFILE%\\.cargo\\bin".to_string(), "$HOME/.cargo/bin".to_string()],
+        "go" => vec!["/usr/local/go/bin".to_string(), "$HOME/go/bin".to_string()],
+        _ => return Err(format!("Unsupported project language '{language}'")),
+    };
+    let augmented_path = build_augmented_path(&extra_paths, &sys_info.os);
+    let dir_str = expanded_dir.to_string_lossy().to_string();
+
+    if language == "python" && !packages.is_empty() {
+        let req_path = expanded_dir.join("requirements.txt");
+        std::fs::write(&req_path, format!("{}\n", packages.join("\n")))
+            .map_err(|err| format!("Failed to write requirements.txt: {err}"))?;
+    }
+
+    let pkg_list = packages.join(" ");
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        let cmd = match (language.as_str(), sys_info.os.as_str()) {
+            ("python", "windows") => {
+                if pkg_list.is_empty() {
+                    format!("cd \"{dir_str}\"; uv venv --python {version}")
+                } else {
+                    format!("cd \"{dir_str}\"; uv venv --python {version}; uv pip install --python .venv\\Scripts\\python.exe {pkg_list}")
+                }
+            }
+            ("python", _) => {
+                if pkg_list.is_empty() {
+                    format!("cd \"{dir_str}\" && uv venv --python {version}")
+                } else {
+                    format!("cd \"{dir_str}\" && uv venv --python {version} && uv pip install --python .venv/bin/python {pkg_list}")
+                }
+            }
+            ("nodejs", "windows") => {
+                if pkg_list.is_empty() {
+                    format!("cd \"{dir_str}\"; if (!(Test-Path package.json)) {{ npm init -y }}")
+                } else {
+                    format!("cd \"{dir_str}\"; if (!(Test-Path package.json)) {{ npm init -y }}; npm install {pkg_list}")
+                }
+            }
+            ("nodejs", _) => {
+                if pkg_list.is_empty() {
+                    format!("cd \"{dir_str}\" && ([ -f package.json ] || npm init -y)")
+                } else {
+                    format!("cd \"{dir_str}\" && ([ -f package.json ] || npm init -y) && npm install {pkg_list}")
+                }
+            }
+            ("go", _) => format!("cd \"{dir_str}\" && ([ -f go.mod ] || go mod init app)"),
+            ("rust", _) => format!("cd \"{dir_str}\" && ([ -f Cargo.toml ] || cargo init)"),
+            _ => return Err(format!("Unsupported project language '{language}'")),
+        };
+
+        if sys_info.os == "windows" {
+            run_streaming(
+                "powershell.exe",
+                &["-NoProfile", "-NonInteractive", "-Command", &cmd],
+                &[("PATH", &augmented_path)],
+                Some(progress_id),
+                &sink,
+            )
+        } else {
+            run_streaming(
+                "bash",
+                &["-c", &cmd],
+                &[("PATH", &augmented_path)],
+                Some(progress_id),
+                &sink,
+            )
+        }
+    })
+    .await
+    .map_err(|err| format!("Project setup task failed: {err}"))?;
+
+    let sink_after = TauriEventSink::new(app);
+    match res {
+        Ok(()) => {
+            emit_progress(
+                &sink_after,
+                progress_id,
+                InstallStage::Completed,
+                100,
+                "Project environment ready",
+            );
+            Ok(())
+        }
+        Err(err) => {
+            emit_progress(&sink_after, progress_id, InstallStage::Failed, 0, err.clone());
+            Err(err)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

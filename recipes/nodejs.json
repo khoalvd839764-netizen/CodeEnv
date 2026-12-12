@@ -40,6 +40,8 @@
     "verify_command": "fnm exec --using=lts-latest node --version"
   },
   "upgrade_command": "fnm install --lts && fnm default lts-latest",
+  "uninstall_command": "rm -rf \"$HOME/.local/share/fnm\"",
+  "available_versions": ["22", "20", "18"],
   "optional_packages": [
     {
       "id": "pnpm",

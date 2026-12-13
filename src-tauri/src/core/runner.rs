@@ -242,6 +242,22 @@ pub fn run_streaming(
     }
 }
 
+/// Executes a shell command string (`cmd.exe /C` on Windows, `bash -c` on Linux)
+/// with hidden console window on Windows and streams stdout/stderr.
+pub fn run_shell_command_streaming(
+    cmd: &str,
+    os: &str,
+    envs: &[(&str, &str)],
+    recipe_id: Option<&str>,
+    sink: &dyn EventSink,
+) -> Result<(), String> {
+    if os == "windows" {
+        run_streaming("cmd.exe", &["/C", cmd], envs, recipe_id, sink)
+    } else {
+        run_streaming("bash", &["-c", cmd], envs, recipe_id, sink)
+    }
+}
+
 /// Runs `bin` with `args` as an argument array and captures stdout/stderr without shell execution.
 pub fn run_capture(
     bin: &str,

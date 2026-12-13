@@ -3,7 +3,8 @@ use std::collections::{HashMap, HashSet};
 use crate::core::downloader::Downloader;
 use crate::core::recipe_loader::{self, LoadedRecipe};
 use crate::core::runner::{
-    emit_progress, log_message, run_capture, run_streaming, split_command_args, EventSink,
+    emit_progress, log_message, run_capture, run_shell_command_streaming, run_streaming,
+    split_command_args, EventSink,
 };
 use crate::models::{InstallStage, LogLevel, SystemInfo};
 use crate::os::OsDriver;
@@ -222,28 +223,13 @@ fn run_optional_packages(
             format!("Installing {}...", pkg.name),
         );
 
-        let res = if sys_info.os == "windows" {
-            run_streaming(
-                "powershell.exe",
-                &[
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-Command",
-                    &pkg.install_command,
-                ],
-                &[("PATH", augmented_path)],
-                Some(id),
-                sink,
-            )
-        } else {
-            run_streaming(
-                "bash",
-                &["-c", &pkg.install_command],
-                &[("PATH", augmented_path)],
-                Some(id),
-                sink,
-            )
-        };
+        let res = run_shell_command_streaming(
+            &pkg.install_command,
+            &sys_info.os,
+            &[("PATH", augmented_path)],
+            Some(id),
+            sink,
+        );
 
         if let Err(err) = res {
             log_message(
@@ -312,22 +298,28 @@ fn run_prerequisites(
                 format!("Running preflight check '{script_path}'..."),
             );
             let script_content = recipe_loader::get_bundled_script(script_path)?;
+            let temp_script_path =
+                std::env::temp_dir().join(format!("code-env-preflight-{id}-{}.ps1", std::process::id()));
+            std::fs::write(&temp_script_path, script_content)
+                .map_err(|err| format!("Failed to stage preflight script '{script_path}': {err}"))?;
+            let script_file = temp_script_path.to_string_lossy().into_owned();
+
             let ps_args = [
                 "-NoProfile",
                 "-NonInteractive",
                 "-ExecutionPolicy",
                 "Bypass",
-                "-Command",
-                script_content,
+                "-File",
+                script_file.as_str(),
             ];
-            if let Err(err) = run_streaming("powershell.exe", &ps_args, &[], Some(id), sink) {
+            let check_res = run_streaming("powershell.exe", &ps_args, &[], Some(id), sink);
+            let final_res = if let Err(err) = check_res {
                 log_message(
                     sink,
                     Some(id),
                     LogLevel::Warn,
                     format!("Preflight check reported an issue ({err}); attempting elevated auto-fix..."),
                 );
-                let fix_cmd = format!("{script_content}\n");
                 driver.run_elevated(
                     "powershell.exe",
                     &[
@@ -335,11 +327,16 @@ fn run_prerequisites(
                         "-NonInteractive",
                         "-ExecutionPolicy",
                         "Bypass",
-                        "-Command",
-                        &fix_cmd,
+                        "-File",
+                        script_file.as_str(),
+                        "-AutoFix",
                     ],
-                )?;
-            }
+                )
+            } else {
+                Ok(())
+            };
+            let _ = std::fs::remove_file(&temp_script_path);
+            final_res?;
         }
     }
 

@@ -7,7 +7,9 @@ use tauri::AppHandle;
 
 use crate::core::engine::build_augmented_path;
 use crate::core::recipe_loader;
-use crate::core::runner::{emit_progress, log_message, run_streaming, TauriEventSink};
+use crate::core::runner::{
+    emit_progress, log_message, run_shell_command_streaming, run_streaming, TauriEventSink,
+};
 use crate::models::{InstallStage, LogLevel};
 use crate::os;
 
@@ -169,23 +171,13 @@ pub async fn upgrade_recipe(app: AppHandle, id: String) -> Result<(), String> {
     );
 
     let res = tauri::async_runtime::spawn_blocking(move || {
-        if sys_info.os == "windows" {
-            run_streaming(
-                "powershell.exe",
-                &["-NoProfile", "-NonInteractive", "-Command", &upgrade_cmd],
-                &[("PATH", &augmented_path)],
-                Some(&id_for_task),
-                &sink,
-            )
-        } else {
-            run_streaming(
-                "bash",
-                &["-c", &upgrade_cmd],
-                &[("PATH", &augmented_path)],
-                Some(&id_for_task),
-                &sink,
-            )
-        }
+        run_shell_command_streaming(
+            &upgrade_cmd,
+            &sys_info.os,
+            &[("PATH", &augmented_path)],
+            Some(&id_for_task),
+            &sink,
+        )
     })
     .await
     .map_err(|err| format!("Upgrade task failed: {err}"))?;
@@ -308,23 +300,13 @@ pub async fn uninstall_recipe(app: AppHandle, id: String) -> Result<(), String> 
 
     let id_task = id.clone();
     let res = tauri::async_runtime::spawn_blocking(move || {
-        if sys_info.os == "windows" {
-            run_streaming(
-                "powershell.exe",
-                &["-NoProfile", "-NonInteractive", "-Command", &cmd],
-                &[("PATH", &augmented_path)],
-                Some(&id_task),
-                &sink,
-            )
-        } else {
-            run_streaming(
-                "bash",
-                &["-c", &cmd],
-                &[("PATH", &augmented_path)],
-                Some(&id_task),
-                &sink,
-            )
-        }
+        run_shell_command_streaming(
+            &cmd,
+            &sys_info.os,
+            &[("PATH", &augmented_path)],
+            Some(&id_task),
+            &sink,
+        )
     })
     .await
     .map_err(|err| format!("Uninstall task failed: {err}"))?;
@@ -377,13 +359,13 @@ pub async fn install_recipe_version(
         ("python", _) => format!("uv python install {version}"),
         ("nodejs", _) => format!("fnm install {version}"),
         ("rust", _) => format!("rustup toolchain install {version}"),
-        ("go", "windows") => format!("winget install --id GoLang.Go --version {version} --silent"),
+        ("go", "windows") => format!("winget install --id GoLang.Go --version {version} --accept-package-agreements --accept-source-agreements --silent"),
         ("go", _) => format!("go install golang.org/dl/go{version}@latest && \"$(go env GOPATH)/bin/go{version}\" download"),
-        ("java", "windows") => format!("winget install --id EclipseAdoptium.Temurin.{version}.JDK --exact --silent"),
+        ("java", "windows") => format!("winget install --id EclipseAdoptium.Temurin.{version}.JDK --exact --accept-package-agreements --accept-source-agreements --silent"),
         ("java", _) => format!("sudo apt-get install -y openjdk-{version}-jdk || sudo dnf install -y java-{version}-openjdk-devel"),
         ("dotnet", "windows") => {
             let major = version.split('.').next().unwrap_or("8");
-            format!("winget install --id Microsoft.DotNet.SDK.{major} --exact --silent")
+            format!("winget install --id Microsoft.DotNet.SDK.{major} --exact --accept-package-agreements --accept-source-agreements --silent")
         }
         ("dotnet", _) => format!("curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel {version}"),
         _ => return Err(format!("Multi-version install is not configured for '{id}'")),
@@ -405,23 +387,13 @@ pub async fn install_recipe_version(
 
     let id_task = id.clone();
     let res = tauri::async_runtime::spawn_blocking(move || {
-        if sys_info.os == "windows" {
-            run_streaming(
-                "powershell.exe",
-                &["-NoProfile", "-NonInteractive", "-Command", &cmd],
-                &[("PATH", &augmented_path)],
-                Some(&id_task),
-                &sink,
-            )
-        } else {
-            run_streaming(
-                "bash",
-                &["-c", &cmd],
-                &[("PATH", &augmented_path)],
-                Some(&id_task),
-                &sink,
-            )
-        }
+        run_shell_command_streaming(
+            &cmd,
+            &sys_info.os,
+            &[("PATH", &augmented_path)],
+            Some(&id_task),
+            &sink,
+        )
     })
     .await
     .map_err(|err| format!("Version install task failed: {err}"))?;
@@ -567,7 +539,9 @@ pub async fn setup_project_env(
                     format!("cd \"{dir_str}\" && ([ -f package.json ] || npm init -y) && npm install {pkg_list}")
                 }
             }
+            ("go", "windows") => format!("Set-Location -LiteralPath \"{dir_str}\"; if (!(Test-Path go.mod)) {{ go mod init app }}"),
             ("go", _) => format!("cd \"{dir_str}\" && ([ -f go.mod ] || go mod init app)"),
+            ("rust", "windows") => format!("Set-Location -LiteralPath \"{dir_str}\"; if (!(Test-Path Cargo.toml)) {{ cargo init }}"),
             ("rust", _) => format!("cd \"{dir_str}\" && ([ -f Cargo.toml ] || cargo init)"),
             _ => return Err(format!("Unsupported project language '{language}'")),
         };

@@ -1,6 +1,6 @@
 [package]
 name = "code-env"
-version = "0.1.2"
+version = "0.1.3"
 description = "One-click coding environment installer & doctor"
 authors = ["Code ENV Contributors"]
 edition = "2021"
